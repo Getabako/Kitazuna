@@ -1,425 +1,296 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Kitazuna 未来杉の守護者 | 秋田の守り神と絆を結ぶRPG</title>
-    <meta name="description" content="秋田ご当地RPG『Kitazuna 未来杉の守護者』公式サイト。スマホのブラウザでURLを開くだけで遊べます。第1章 男鹿編は2026年11月11日公開。公式ファンブック第1巻も同日発売。">
-    <meta name="theme-color" content="#0b1020">
-    <meta property="og:title" content="Kitazuna 未来杉の守護者">
-    <meta property="og:description" content="秋田の守り神と絆を結ぶRPG。スマホでURLを開くだけで遊べます。">
-    <meta property="og:image" content="https://kitazuna.if-juku.net/images/concept.png">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://kitazuna.if-juku.net/">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:site" content="@kitazunaakita">
-    <link rel="icon" href="images/kitazunasozai/logo/logo1.png" type="image/png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=DotGothic16&family=Reggae+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kitazuna 未来杉の守護者 | 秋田の守り神と絆を結ぶRPG</title>
+<meta name="description" content="秋田ご当地RPG『Kitazuna 未来杉の守護者』公式サイト。スマホのブラウザでURLを開くだけで遊べます。第1章 男鹿編 公開中。公式ファンブック第1巻も発売中。">
+<meta name="theme-color" content="#0b1230">
+<meta property="og:title" content="Kitazuna 未来杉の守護者">
+<meta property="og:description" content="秋田の守り神と絆を結ぶRPG。スマホでURLを開くだけで遊べます。">
+<meta property="og:image" content="https://kitazuna.if-juku.net/images/concept.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kitazuna.if-juku.net/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kitazunaakita">
+<link rel="icon" href="images/kitazunasozai/logo/logo1.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=DotGothic16&family=Reggae+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preload" as="image" href="journey/img/title/maku.jpg">
+<link rel="stylesheet" href="journey/journey.css">
+<link rel="preload" as="image" href="images/site/nagisa-stand.png">
+<!--
+  秋田を巡る 3D の旅（2026-12-05）。型は CodexAppServer/LPMaker/public/docs/journey3d-reference.html。
+  1 場面 = <section class="stop">。並び順は journey/scene.js の STAGES と同じ（18 場面）。
+  data-title = 場面の間に先に大きく出す題名（| で改行）／data-shade = 読んでいる間の背景の暗さ
+  土地の場面（data-place）の中身と、仲間・章・豆知識の文面は journey/app.js が持つ。
+-->
 </head>
 <body>
-    <!-- 読み込み画面（ゲーム本体と同じ「秋田の豆知識」） -->
-    <div id="boot-screen" class="boot-screen" role="dialog" aria-label="読み込み中">
-        <div class="boot-inner">
-            <img class="boot-pic" id="boot-pic" src="" alt="" aria-hidden="true">
-            <p class="boot-title">秋田の豆知識</p>
-            <p class="boot-trivia" id="boot-trivia"></p>
-            <div class="boot-bar"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
-            <p class="boot-hint">NOW LOADING <span class="boot-skip">TAP TO SKIP</span></p>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+
+<!-- 幕開け: 題名を大きく出し、守り神が次々に飛び込んでくる（まだ出ていない守り神は影絵に「？」） -->
+<div class="loading" aria-hidden="true">
+  <div class="door l"></div><div class="door r"></div>
+  <div class="loading__in">
+    <div class="loading__bgs"><i style="--i:0;background-image:url(journey/img/boot/bg_nagisa.webp)"></i><i style="--i:1;background-image:url(journey/img/boot/bg_komachi.webp)"></i><i style="--i:2;background-image:url(journey/img/boot/bg_inaniwa.webp)"></i><i style="--i:3;background-image:url(journey/img/boot/bg_kanto.webp)"></i><i style="--i:4;background-image:url(journey/img/boot/bg_tatsuko.webp)"></i><i style="--i:5;background-image:url(journey/img/boot/bg_hachiro.webp)"></i><i style="--i:6;background-image:url(journey/img/boot/bg_akita.webp)"></i><i style="--i:7;background-image:url(journey/img/boot/bg_tanpo.webp)"></i><i style="--i:8;background-image:url(journey/img/boot/bg_torio.webp)"></i><i style="--i:9;background-image:url(journey/img/boot/bg_suginoo.webp)"></i></div><div class="loading__rays"></div><div class="loading__speed"></div>
+    <div class="loading__lan"><i style="--i:0"></i><i style="--i:2"></i><i style="--i:4"></i><i style="--i:6"></i><i style="--i:8"></i><i style="--i:10"></i><i style="--i:12"></i></div>
+    <img class="loading__logo" src="images/kitazunalogo.png" alt="">
+    <div class="loading__cast"><span class="bc" style="--i:0;--dx:70%"><img src="journey/img/boot/nagisa.webp" alt=""></span><span class="bc" style="--i:1;--dx:-70%"><img src="journey/img/boot/komachi.webp" alt=""></span><span class="bc lock" style="--i:2;--dx:70%"><img src="journey/img/boot/inaniwa.webp" alt=""><b>?</b></span><span class="bc lock" style="--i:3;--dx:-70%"><img src="journey/img/boot/kanto.webp" alt=""><b>?</b></span><span class="bc lock" style="--i:4;--dx:70%"><img src="journey/img/boot/tatsuko.webp" alt=""><b>?</b></span><span class="bc lock" style="--i:5;--dx:-70%"><img src="journey/img/boot/hachiro.webp" alt=""><b>?</b></span><span class="bc lock" style="--i:6;--dx:70%"><img src="journey/img/boot/akita.webp" alt=""><b>?</b></span><span class="bc lock" style="--i:7;--dx:-70%"><img src="journey/img/boot/tanpo.webp" alt=""><b>?</b></span><span class="bc lock" style="--i:8;--dx:70%"><img src="journey/img/boot/torio.webp" alt=""><b>?</b></span><span class="bc lock" style="--i:9;--dx:-70%"><img src="journey/img/boot/suginoo.webp" alt=""><b>?</b></span></div>
+    <div class="names"><p style="--i:0"><b class="hd">来たっすな</b><small>よく来たね（秋田弁）</small></p><p style="--i:1"><b class="hd">北綱</b><small>北をむすぶ綱</small></p><p style="--i:2"><b class="hd">北の絆</b><small>きたのきずな</small></p><p style="--i:3"><b class="hd">秋田 × 絆</b><small>AKITA KIZUNA</small></p></div>
+    <div class="rail"><span id="bar"></span></div>
+    <div class="loading__txt" id="pct">まもなく出発</div>
+  </div>
+</div>
+
+<!-- 上の帯: 地図・いまの場所・絆の提灯・音 -->
+<header class="hud">
+  <button type="button" class="ib" data-sheet="map" aria-label="旅の地図をひらく"><i class="fas fa-map-location-dot"></i></button>
+  <div class="hud__mid"><span class="hud__place" id="place">秋田へ</span><div class="hud__bond" id="bond" aria-label="仲間になった守り神"></div></div>
+  <button type="button" class="ib off" id="se" aria-label="効果音の切替" aria-pressed="false"></button>
+</header>
+
+<p class="next" id="next" aria-hidden="true"><span class="next__t" id="nextT"></span><span class="next__bar"></span></p>
+<div class="cue" aria-hidden="true"><i class="fas fa-angles-down"></i></div>
+
+<main>
+  <!-- 0 秋田へ: はじまり -->
+  <section class="stop first" data-id="title" data-shade="0.45" data-title="Kitazuna" aria-label="Kitazuna 未来杉の守護者">
+    <div class="pin"><div class="fit"><div class="hero">
+      <h1><img class="hero__logo" id="logo" src="images/kitazunalogo.png" alt="Kitazuna 未来杉の守護者"></h1>
+      <p class="hero__tag">秋田の守り神と絆を結ぶRPG</p>
+      <nav class="tmenu" aria-label="メインメニュー">
+        <a class="plq plq--main" data-link="play" href="play/" target="_blank" rel="noopener"><img class="plq__ch" src="journey/img/boot/nagisa.webp" alt=""><b>はじめる</b><small>無料・ブラウザで遊ぶ</small></a>
+        <a class="plq" data-link="book" href="https://www.amazon.co.jp/dp/B0HMTVHVN9" target="_blank" rel="noopener"><i class="fas fa-book-open"></i><b>本で読む</b></a>
+        <a class="plq" data-link="note" href="https://note.com/ifjuku" target="_blank" rel="noopener"><i class="fas fa-bullhorn"></i><b>おしらせ</b></a>
+      </nav>
+      <p class="tinfo"><i class="fas fa-flag"></i>第1章 男鹿編 公開中</p>
+      <p class="tscroll"><i class="fas fa-angles-down"></i>スクロールで秋田の旅へ</p>
+    </div></div></div>
+  </section>
+  <div class="run"></div>
+
+  <!-- 1 真面目の国: プロローグ -->
+  <section class="stop" data-id="prologue" data-title="プロローグ" style="height:150svh" aria-label="プロローグ">
+    <div class="pin"><div class="fit"><div class="pages">
+      <div class="panel pg">
+        <p class="chips"><span class="chip ch">プロローグ</span><span class="chip open"><i class="fas fa-play"></i>公開中</span></p>
+        <figure class="pic"><img src="images/site/kenta-op.jpg" alt="新幹線で秋田へ向かう健太"><figcaption>祖父の依頼で、秋田へ。</figcaption></figure>
+        <p class="p"><img src="images/site/soul-lantern.png" alt="" style="display:inline;height:1.6em;vertical-align:-.4em;margin-right:6px">魂の提灯を集める旅</p>
+        <div data-tricard="0"></div>
+      </div>
+      <div class="panel pg">
+        <figure class="pic duo"><img src="images/screens/play-4.jpg" alt="夜おそくまで勉強する子ども" loading="lazy" style="object-position:50% 52%"><img src="images/screens/play-5.jpg" alt="夜おそくまで働く大人" loading="lazy" style="object-position:62% 66%"><figcaption>真面目の国に、影が目覚める</figcaption></figure>
+        <p class="txt" data-t="ch0d"></p><p class="txt tease" data-t="ch0t"></p>
+      </div>
+      <div class="panel pg">
+        <p class="kick">旅の地図</p>
+        <div data-mapflat></div>
+        <p class="legend dark"><span><i class="open"></i>公開</span><span><i class="soon"></i>12月</span><span><i></i>順次</span></p>
+      </div>
+    </div></div></div>
+  </section>
+  <div class="run"></div>
+
+  <!-- 2 男鹿: ナギサ（最初の仲間） -->
+  <section class="stop" data-id="oga" data-title="男鹿|ナギサ" aria-label="男鹿 ナギサ"><div class="pin"><div class="fit"><div data-place="oga"></div></div></div></section>
+  <div class="run"></div>
+
+  <!-- 3 真山神社: 遊び方と太鼓の試し打ち -->
+  <section class="stop" data-id="play" data-title="祠の試練" data-shade="0.2" style="height:150svh" aria-label="遊び方">
+    <div class="pin"><div class="fit"><div class="panel how sq" style="--a:.3;--w:.1">
+      <p class="kick">あそびかた</p>
+      <h2 class="lead">祠の試練</h2>
+      <figure class="how__scr"><img src="images/screens/taiko-1.jpg" alt="祠の試練のゲーム画面。ナギサが輪に重なった鬼をたたく"></figure>
+      <ul class="how__list">
+        <li class="sq sq--right" style="--a:.42"><img src="journey/img/play/icon_tap.png" alt=""><b>タップ</b><span>鬼が輪に来たら</span></li>
+        <li class="sq sq--right" style="--a:.48"><img src="journey/img/play/icon_swipe_up.png" alt=""><b>上にスワイプ</b><span>岩が来たら</span></li>
+        <li class="sq sq--right" style="--a:.54"><img src="journey/img/play/icon_swipe_up.png" alt=""><b>2回スワイプ</b><span>大岩は高くとぶ</span></li>
+        <li class="sq sq--right" style="--a:.6"><img src="journey/img/play/soul_icon.png" alt=""><b>長押し</b><span>満ちたら魂解放</span></li>
+      </ul>
+    </div></div></div>
+  </section>
+  <div class="run"></div>
+
+  <!-- 4 入道崎: 実際のゲーム画面 -->
+  <section class="stop" data-id="screens" data-title="ゲーム画面" style="height:150svh" aria-label="ゲーム画面">
+    <div class="pin"><div class="fit"><div class="panel" style="--end:0.34">
+      <div class="phone sq" style="--a:-.1;--w:.1"><div class="phone__scr">
+        <figure><img src="images/screens/title.jpg" alt="タイトル画面"><figcaption>タイトル</figcaption></figure>
+        <figure><img src="images/screens/play-1.jpg" alt="新幹線で秋田へ向かう健太" loading="lazy"><figcaption>新幹線で秋田へ</figcaption></figure>
+        <figure><img src="images/screens/play-3.jpg" alt="祖父・雅弘の依頼" loading="lazy"><figcaption>祖父の依頼</figcaption></figure>
+        <figure><img src="images/screens/play-4.jpg" alt="真面目の国の子ども" loading="lazy"><figcaption>真面目の国の子ども</figcaption></figure>
+        <figure><img src="images/screens/play-5.jpg" alt="真面目の国の大人" loading="lazy"><figcaption>真面目の国の大人</figcaption></figure>
+        <figure><img src="images/screens/play-6.jpg" alt="秋田県のマップ" loading="lazy"><figcaption>触れた場所へ歩く</figcaption></figure>
+        <figure><img src="images/story1.png" alt="動く漫画" loading="lazy"><figcaption>動く漫画</figcaption></figure>
+      </div></div>
+      <a class="btn pulse sq" style="--a:.26" data-link="play" href="play/" target="_blank" rel="noopener"><i class="fas fa-play"></i>ブラウザで遊ぶ</a>
+    </div></div></div>
+  </section>
+  <div class="run"></div>
+
+  <!-- 5 湯沢: コマチ -->
+  <section class="stop" data-id="yuzawa" data-title="湯沢|コマチ" aria-label="湯沢 コマチ"><div class="pin"><div class="fit"><div data-place="yuzawa"></div></div></div></section>
+  <div class="run"></div>
+  <!-- 6 稲庭: イナニワ -->
+  <section class="stop" data-id="inaniwa" data-title="稲庭|イナニワ" aria-label="稲庭 イナニワ"><div class="pin"><div class="fit"><div data-place="inaniwa"></div></div></div></section>
+  <div class="run"></div>
+
+  <!-- 7 横手のかまくら: 公式ファンブック -->
+  <section class="stop" data-id="book" data-title="ファンブック" aria-label="公式ファンブック">
+    <div class="pin"><div class="fit"><div class="pages">
+      <div class="panel pg">
+        <p class="get">ファンブック1巻 を みつけた！</p>
+        <div class="bookrow">
+          <img src="images/book_vol1.jpg" alt="Kitazuna 未来杉の守護者 公式ファンブック 1 男鹿編 表紙">
+          <div><h3>公式ファンブック<br>1 男鹿編</h3><p class="chips"><span class="chip open">発売中</span><span class="chip"><i class="fas fa-yen-sign"></i>500円</span><span class="chip">Unlimited</span></p></div>
         </div>
-    </div>
+        <ul class="tiles" aria-label="各章の3層">
+          <li><img src="images/story2.png" alt="">漫画<small>7コマ</small></li>
+          <li><img src="images/kitazunasozai/map/kiritanpo/kiritanpo1.png" alt="" style="image-rendering:pixelated">文化<small>秋田の話</small></li>
+          <li><img src="images/faces/31.jpg" alt="">作り方<small>AIの裏側</small></li>
+        </ul>
+        <a class="btn" data-link="book" href="https://www.amazon.co.jp/dp/B0HMTVHVN9" target="_blank" rel="noopener"><i class="fas fa-cart-shopping"></i>Amazonで読む</a>
+      </div>
+      <div class="panel pg">
+        <p class="kick">収録内容</p>
+        <div class="toc__h"><i class="fas fa-book-open"></i>ストーリー編<small>漫画 5話</small></div>
+        <ul class="toc__pics">
+          <li><img src="images/screens/play-4.jpg" alt="" loading="lazy" style="object-position:50% 20%"><span>影が目覚める</span></li>
+          <li><img src="images/story1.png" alt="" loading="lazy"><span>祠の試練</span></li>
+          <li><img src="images/faces/12.jpg" alt="" loading="lazy"><span>ナマハゲと対話</span></li>
+        </ul>
+        <div class="toc__h"><i class="fas fa-wand-magic-sparkles"></i>ゲーム作り編<small>AIの手引き</small></div>
+        <ul class="toc__pics two">
+          <li><img src="images/screens/play-6.jpg" alt="" loading="lazy" style="object-position:50% 30%"><span>AIとMCPで作る</span></li>
+          <li><img src="images/faces/6.jpg" alt="" loading="lazy"><span>AIでキャラを作る</span></li>
+        </ul>
+        <p class="toc__next"><i class="fas fa-forward"></i><span><b>第2巻</b>湯沢編＋プログラミング編</span><span class="chip soon">制作中</span></p>
+      </div>
+    </div></div></div>
+  </section>
+  <div class="run"></div>
 
-    <!-- HUD: 魂の提灯ゲージ（スクロール進行）と効果音の切替 -->
-    <header class="hud" id="hud">
-        <img class="hud-lantern" src="images/site/soul-lantern.png" alt="" aria-hidden="true">
-        <div class="hud-gauge" aria-label="ページの進み">
-            <div class="hud-gauge-fill" id="hud-gauge-fill"></div>
-            <span class="hud-gauge-label" id="hud-gauge-label">タイトル</span>
-        </div>
-        <button class="hud-se" id="se-toggle" type="button" aria-pressed="false" aria-label="効果音の切替"><i class="ico ico-se-off"></i></button>
-    </header>
+  <!-- 8 大曲の花火: 最新情報 -->
+  <section class="stop" data-id="news" data-title="最新情報" data-shade="0.6" style="height:170svh" aria-label="最新情報">
+    <div class="pin"><div class="fit"><div class="panel" style="--end:0.40">
+      <p class="kick sq" style="--a:-.1">QUEST BOARD</p>
+      <h2 class="lead sq" style="--a:-.06">つづきを追いかける</h2>
+      <div class="qboard">
+        <a class="qcard qc--yt sq sq--left" style="--a:0.06" data-link="youtube" href="https://www.youtube.com/@if-juku" target="_blank" rel="noopener"><img class="qcard__ch" src="journey/img/quest/youtube.png" alt="ナギサが太鼓をたたく"><span class="qcard__t"><b><i class="fab fa-youtube"></i>YouTube</b><span>ショート動画</span></span><i class="qcard__go fas fa-chevron-right"></i></a>
+        <a class="qcard qc--x sq sq--right" style="--a:0.14" data-link="x" href="https://x.com/kitazunaakita" target="_blank" rel="noopener"><img class="qcard__ch" src="journey/img/quest/x.png" alt="コマチがメガホンで知らせる"><span class="qcard__t"><b><i class="fab fa-x-twitter"></i>X</b><span>おしらせ</span></span><i class="qcard__go fas fa-chevron-right"></i></a>
+        <a class="qcard qc--note sq sq--left" style="--a:0.22" data-link="note" href="https://note.com/ifjuku" target="_blank" rel="noopener"><img class="qcard__ch" src="journey/img/quest/note.png" alt="コマチが巻物に書く"><span class="qcard__t"><b><i class="fas fa-pen-nib"></i>note</b><span>制作の裏側</span></span><i class="qcard__go fas fa-chevron-right"></i></a>
+        <a class="qcard qc--ig sq sq--right" style="--a:0.30" data-link="instagram" href="https://www.instagram.com/if_juku" target="_blank" rel="noopener"><img class="qcard__ch" src="journey/img/quest/instagram.png" alt="ナギサが写真を撮る"><span class="qcard__t"><b><i class="fab fa-instagram"></i>Instagram</b><span>場面と絵</span></span><i class="qcard__go fas fa-chevron-right"></i></a>
+      </div>
+    </div></div></div>
+  </section>
+  <div class="run"></div>
 
-    <main>
-        <!-- ===== タイトル画面 ===== -->
-        <section id="hero-section" class="screen title-screen">
-            <video class="title-video" autoplay muted loop playsinline>
-                <source src="videos/topmoviepc.mp4" type="video/mp4">
-            </video>
-            <div class="title-shade"></div>
-            <div class="lantern-field" id="lantern-field" aria-hidden="true"></div>
+  <!-- 9 竿燈まつり: カント -->
+  <section class="stop" data-id="kanto" data-title="竿燈まつり|カント" aria-label="竿燈まつり カント"><div class="pin"><div class="fit"><div data-place="kanto"></div></div></div></section>
+  <div class="run"></div>
 
-            <div class="title-cast" aria-hidden="true">
-                <img class="cast-nagisa parallax" data-depth="0.18" src="images/site/nagisa-stand.png" alt="">
-                <img class="cast-suginoo parallax" data-depth="0.08" src="images/site/suginoo-stand.png" alt="">
-            </div>
-            <div class="title-sprites" aria-hidden="true">
-                <img class="live-sprite" data-frames="images/kitazunasozai/character/nagisa/nagisaidle/nagisaidle{n}.png" data-count="3" src="images/kitazunasozai/character/nagisa/nagisaidle/nagisaidle1.png" alt="">
-                <img class="live-sprite" data-frames="images/kitazunasozai/character/kenta/kentaidle/kentaidle{n}.png" data-count="3" src="images/kitazunasozai/character/kenta/kentaidle/kentaidle1.png" alt="">
-            </div>
+  <!-- 10 角館: 仲間 -->
+  <section class="stop" data-id="party" data-title="キタズナーズ" style="height:170svh" aria-label="キタズナーズ">
+    <div class="pin"><div class="fit"><div class="pages">
+      <div class="panel pg">
+        <p class="kick">KITAZUNAS</p>
+        <div class="roster" id="roster"></div>
+        <p class="press"><i class="fas fa-paintbrush"></i>絵　緒方孝治・手塚屋</p>
+      </div>
+      <div class="panel pg"><div data-whocard="kenta"></div><div data-whocard="masahiro"></div></div>
+      <div class="panel pg"><div data-whocard="genzaburo"></div><div data-whocard="namahage"></div></div>
+    </div></div></div>
+  </section>
+  <div class="run"></div>
 
-            <img src="images/kitazunalogo.png" alt="Kitazuna 未来杉の守護者" class="title-logo" id="title-logo">
+  <!-- 11 田沢湖: タツコ -->
+  <section class="stop" data-id="tazawa" data-title="田沢湖|タツコ" aria-label="田沢湖 タツコ"><div class="pin"><div class="fit"><div data-place="tazawa"></div></div></div></section>
+  <div class="run"></div>
+  <!-- 12 八郎潟: ハチロウ -->
+  <section class="stop" data-id="hachiro" data-title="八郎潟|ハチロウ" aria-label="八郎潟 ハチロウ"><div class="pin"><div class="fit"><div data-place="hachiro"></div></div></div></section>
+  <div class="run"></div>
+  <!-- 13 大館: アキタ -->
+  <section class="stop" data-id="odate" data-title="大館|アキタ" aria-label="大館 アキタ"><div class="pin"><div class="fit"><div data-place="odate"></div></div></div></section>
+  <div class="run"></div>
+  <!-- 14 鹿角: タンポとトリオ -->
+  <section class="stop" data-id="kazuno" data-title="鹿角|タンポとトリオ" aria-label="鹿角 タンポとトリオ"><div class="pin"><div class="fit"><div data-place="kazuno"></div></div></div></section>
+  <div class="run"></div>
+  <!-- 15 太平山: スギノオウ -->
+  <section class="stop" data-id="taihei" data-title="太平山|スギノオウ" aria-label="太平山 スギノオウ"><div class="pin"><div class="fit"><div data-place="taihei"></div></div></div></section>
+  <div class="run"></div>
+  <!-- 乞うご期待: まだ公開していない土地があるあいだだけ出る（journey/scene.js の LATER） -->
+  <section class="stop" data-id="soon" data-title="乞うご期待" aria-label="乞うご期待"><div class="pin"><div class="fit"><div class="pages"><div class="panel pg soonP">
+    <div class="soonrays" aria-hidden="true"></div>
+    <p class="kick">つづく</p>
+    <div class="soonhero"><img src="journey/img/quest/soon_nagisa.png" alt="先を見つめるナギサ"><h2 class="soonT">乞う<br>ご期待</h2><img src="journey/img/quest/soon_komachi.png" alt="前を指さすコマチ"></div>
+    <div class="ticket"><span class="ticket__next">NEXT</span><b class="ticket__day">12.11</b><span class="ticket__name">第二章　湯沢編</span><em class="ticket__left" id="soonLeft"></em></div>
+    <p class="soonmore"><i></i>そのあとも<i></i></p>
+    <div class="soonrow" id="soonRow"></div>
+  </div></div></div></div></section>
+  <div class="run"></div>
 
-            <p class="title-tagline one">秋田の守り神と絆を結ぶRPG</p>
-            <ul class="title-badges" aria-label="特徴">
-                <li><i class="ico ico-phone"></i>スマホ</li>
-                <li><i class="ico ico-free"></i>無料</li>
-                <li><i class="ico ico-noinstall"></i>DL不要</li>
-            </ul>
+  <!-- 16 杉並木の参道: 作者 -->
+  <section class="stop" data-id="author" data-title="作者" style="height:260svh" aria-label="作者">
+    <div class="pin"><div class="fit"><div class="pages">
+      <div class="panel pg">
+        <p class="kick">つくった人</p>
+        <div class="ahero"><img src="journey/img/boot/nagisa.webp" alt=""><h2 class="lead">秋田のいいもの、<br>ぜんぶ仲間に。</h2><img src="journey/img/boot/komachi.webp" alt=""></div>
+        <p class="orn"><i></i><img src="images/site/soul-lantern.png" alt=""><i></i></p>
+        <ul class="party" id="team" aria-label="つくっている人"></ul>
+        <p class="press"><i class="fas fa-newspaper"></i>取材・画像利用は紹介目的で自由</p>
+      </div>
+      <div class="panel pg talk"><div class="board"><figure class="pola"><img src="images/akitapref.png" alt="" class="fit"><figcaption>秋田</figcaption></figure><figure class="pola"><img src="images/kitazunasozai/map/kamakura/kamakura1.png" alt="" class="fit"><figcaption>祖父母の家</figcaption></figure></div><div class="rpg"><img class="rpg__me" src="journey/img/people/tk1.png" alt=""><b class="rpg__name">高崎翔太</b><p class="typer" data-type="a1"></p><i class="rpg__next fas fa-caret-down"></i></div></div>
+      <div class="panel pg talk"><div class="board"><figure class="pola"><img src="images/screens/play-6.jpg" alt=""><figcaption>秋田を回る</figcaption></figure><figure class="pola"><img src="images/screens/title.jpg" alt=""><figcaption>ゲームにする</figcaption></figure></div><div class="rpg"><img class="rpg__me" src="journey/img/people/tk2.png" alt=""><b class="rpg__name">高崎翔太</b><p class="typer" data-type="a2"></p><i class="rpg__next fas fa-caret-down"></i></div></div>
+      <div class="panel pg talk"><div class="board"><figure class="pola"><img src="journey/img/people/ogata.png" alt=""><figcaption>緒方孝治さん</figcaption></figure><figure class="pola"><img src="images/faces/6.jpg" alt=""><figcaption>ナギサ</figcaption></figure><figure class="pola"><img src="images/faces/12.jpg" alt=""><figcaption>ナマハゲ</figcaption></figure></div><div class="rpg"><img class="rpg__me" src="journey/img/people/tk3.png" alt=""><b class="rpg__name">高崎翔太</b><p class="typer" data-type="a3"></p><i class="rpg__next fas fa-caret-down"></i></div></div>
+      <div class="panel pg talk"><div class="board"><figure class="pola"><img src="journey/img/people/tezukaya.png" alt=""><figcaption>手塚屋さん</figcaption></figure><figure class="pola"><img src="images/faces/1.jpg" alt=""><figcaption>健太</figcaption></figure><figure class="pola"><img src="images/book_vol1.jpg" alt=""><figcaption>第1巻</figcaption></figure></div><div class="rpg"><img class="rpg__me" src="journey/img/people/tk4.png" alt=""><b class="rpg__name">高崎翔太</b><p class="typer" data-type="a4"></p><i class="rpg__next fas fa-caret-down"></i></div></div>
+    </div></div></div>
+  </section>
+  <div class="run" style="height:130svh"></div>
 
-            <!-- クエスト: 一行の帯（章・公開日・残り日数） -->
-            <div class="quest-bar" id="quest-panel">
-                <span class="quest-chip" id="release-badge"><i class="ico ico-flag"></i>第1章 男鹿編</span>
-                <span class="quest-date" id="release-date"><i class="ico ico-calendar"></i>11.11</span>
-                <span class="quest-count" id="countdown">あと -- 日</span>
-            </div>
+  <!-- 17 未来杉: 中身を出さず、10 体がそろった姿を見せる -->
+  <section class="stop last" data-id="final" data-title="未来杉の|守護者" data-shade="0" style="height:150svh" aria-label="未来杉の守護者">
+    <div class="pin"><div class="fit"><div class="void"></div></div></div>
+  </section>
+</main>
 
-            <!-- タイトルメニュー: 一行ずつ -->
-            <nav class="title-menu" id="title-menu" aria-label="メインメニュー">
-                <a class="menu-item is-primary" id="hero-game-banner" href="https://kitazuna-test.vercel.app/" target="_blank" rel="noopener" onclick="return openGame(event)" data-se="confirm">
-                    <span class="menu-cursor" aria-hidden="true"></span>
-                    <img class="menu-shot" src="images/kitazunasozai/character/kenta/kentawalk/kentawalk1.png" alt="">
-                    <span class="menu-title" id="game-banner-title">はじめる</span>
-                    <span class="menu-chip" id="game-banner-tag"><i class="ico ico-play"></i>ブラウザ</span>
-                </a>
-                <a class="menu-item" id="hero-book-link" href="https://www.amazon.co.jp/dp/B0HMTVHVN9" target="_blank" rel="noopener" onclick="return openBook(event)" data-se="confirm">
-                    <span class="menu-cursor" aria-hidden="true"></span>
-                    <img class="menu-shot menu-shot-book" src="images/book_vol1.jpg" alt="">
-                    <span class="menu-title">つづきを読む</span>
-                    <span class="menu-chip"><i class="ico ico-book"></i>500円</span>
-                </a>
-                <a class="menu-item" id="hero-note-link" href="https://note.com/ifjuku" target="_blank" rel="noopener" data-se="confirm">
-                    <span class="menu-cursor" aria-hidden="true"></span>
-                    <img class="menu-shot" src="images/kitazunasozai/map/kamakura/kamakura1.png" alt="">
-                    <span class="menu-title">おしらせ</span>
-                    <span class="menu-chip"><i class="ico ico-note"></i>note</span>
-                </a>
-            </nav>
+<!-- 結び: 次にすること（遊ぶ・読む・追いかける）を 1 画面に。その下にスタッフ -->
+<div class="foot" id="foot">
+  <div class="foot__sheet">
+    <section class="end" id="end" aria-label="次にすること"><div class="fit"><div class="final">
+      <div class="lineup" aria-hidden="true"><span class=""><img src="journey/img/boot/nagisa.webp" alt="" loading="lazy"></span><span class=""><img src="journey/img/boot/komachi.webp" alt="" loading="lazy"></span><span class="lock"><img src="journey/img/boot/inaniwa.webp" alt="" loading="lazy"><b>?</b></span><span class="lock"><img src="journey/img/boot/kanto.webp" alt="" loading="lazy"><b>?</b></span><span class="lock"><img src="journey/img/boot/tatsuko.webp" alt="" loading="lazy"><b>?</b></span><span class="lock"><img src="journey/img/boot/hachiro.webp" alt="" loading="lazy"><b>?</b></span><span class="lock"><img src="journey/img/boot/akita.webp" alt="" loading="lazy"><b>?</b></span><span class="lock"><img src="journey/img/boot/tanpo.webp" alt="" loading="lazy"><b>?</b></span><span class="lock"><img src="journey/img/boot/torio.webp" alt="" loading="lazy"><b>?</b></span><span class="lock"><img src="journey/img/boot/suginoo.webp" alt="" loading="lazy"><b>?</b></span></div>
+      <h2>旅は、つづく</h2>
+      <p class="chips"><span class="chip open"><i class="fas fa-play"></i>男鹿編 公開中</span><span class="chip soon"><i class="fas fa-calendar-day"></i>12.11 湯沢編</span></p>
+      <a class="btn xl pulse wide" data-link="play" href="play/" target="_blank" rel="noopener"><i class="fas fa-gamepad"></i>ゲームで遊ぶ<small>無料</small></a>
+      <a class="btn gold wide" data-link="book" href="https://www.amazon.co.jp/dp/B0HMTVHVN9" target="_blank" rel="noopener"><i class="fas fa-book-open"></i>本で読む<small>500円</small></a>
+      <p class="follow__t"><i class="fas fa-bell"></i>つづきを追いかける</p>
+      <div class="follow">
+        <a data-link="x" href="https://x.com/kitazunaakita" target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i>X</a>
+        <a data-link="youtube" href="https://www.youtube.com/@if-juku" target="_blank" rel="noopener"><i class="fab fa-youtube"></i>動画</a>
+        <a data-link="note" href="https://note.com/ifjuku" target="_blank" rel="noopener"><i class="fas fa-pen-nib"></i>note</a>
+      </div>
+      <p class="copy">&copy; 2026 Shota Takasaki / Kitazuna Project</p>
+    </div></div></section>
+  </div>
+</div>
 
-            <!-- 画面内の移動: アイコンのタブ（ゲームの下メニュー） -->
-            <nav class="tab-bar" aria-label="ページ内の移動">
-                <button type="button" onclick="scrollToSection('story-section')" data-se="select"><img src="images/kitazunasozai/map/other/tourou.png" alt=""><span>物語</span></button>
-                <button type="button" onclick="scrollToSection('character-section')" data-se="select"><img src="images/faces/6.jpg" alt=""><span>仲間</span></button>
-                <button type="button" onclick="scrollToSection('game-section')" data-se="select"><img src="images/kitazunasozai/map/other/kantou.png" alt=""><span>遊び方</span></button>
-                <button type="button" onclick="scrollToSection('book-section')" data-se="select"><img src="images/book_vol1.jpg" alt="" class="is-photo"><span>本</span></button>
-                <button type="button" onclick="scrollToSection('author-section')" data-se="select"><img src="images/faces/1.jpg" alt=""><span>作者</span></button>
-            </nav>
+<!-- 下からひらく紙 -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet__box">
+    <div class="sheet__bar"><b id="sheetT"></b><button type="button" class="btn sm" id="sheetX"><i class="fas fa-xmark"></i>とじる</button></div>
+    <div class="sheet__body" id="sheetB"></div>
+  </div>
+</div>
 
-            <button class="press-start" type="button" onclick="scrollToSection('story-section')" aria-label="下へ進む">
-                <span class="blink">▼</span>
-            </button>
-        </section>
+<!-- 画面の下を歩く健太・かくし要素 -->
+<div class="walker" id="walker" aria-hidden="true"><img src="images/kitazunasozai/character/kenta/kentawalk/kentawalk1.png" alt=""></div>
+<div class="pop" id="namahage" aria-hidden="true"><img src="images/kitazunasozai/map/namahage_map/namahage1.png" alt=""><p>ナマハゲが あらわれた！</p></div>
 
-        <!-- ===== 物語: ナギサの案内 → 秋田マップのチャプターセレクト ===== -->
-        <section id="story-section" class="screen story-screen">
-            <h2 class="screen-title reveal"><span>物語</span><small>CHAPTER SELECT</small></h2>
-
-            <div class="msg-window reveal" id="msg-window" role="group" aria-label="ナギサの案内">
-                <img class="msg-face" id="msg-face" src="images/faces/6.jpg" alt="ナギサ">
-                <div class="msg-body">
-                    <span class="msg-name" id="msg-name">ナギサ</span>
-                    <p class="msg-text" id="msg-text"></p>
-                    <span class="msg-next blink" id="msg-next" aria-hidden="true">▼</span>
-                </div>
-                <button class="msg-tap" type="button" id="msg-tap" aria-label="次のメッセージ"></button>
-            </div>
-
-            <div class="map-stage reveal">
-                <div class="akita-map" id="akita-map">
-                    <img src="images/akitapref.png" alt="秋田県の地図" class="akita-map-img">
-                    <div class="map-fog" aria-hidden="true"></div>
-                    <!-- 章のピンは JavaScript で生成 -->
-                </div>
-                <ul class="legend" aria-label="印の意味">
-                    <li><span class="map-pin-dot is-open"></span>公開</li>
-                    <li><span class="map-pin-dot is-soon"></span>12月</li>
-                    <li><span class="map-pin-dot"></span>未開放</li>
-                </ul>
-            </div>
-
-            <div class="chapter-window reveal" id="chapter-window">
-                <!-- 章カードは JavaScript で生成 -->
-            </div>
-            <div class="chapter-nav">
-                <button class="pixel-btn" id="prev-btn" type="button" onclick="prevPage()" data-se="select" aria-label="前の章">◀</button>
-                <div class="chapter-dots" id="page-dots"></div>
-                <button class="pixel-btn" id="next-btn" type="button" onclick="nextPage()" data-se="select" aria-label="次の章">▶</button>
-            </div>
-        </section>
-
-        <!-- ===== 仲間: パーティ編成 ===== -->
-        <section id="character-section" class="screen party-screen">
-            <h2 class="screen-title reveal"><span>仲間</span><small>PARTY</small></h2>
-
-            <!-- キタズナーズ: スクロールに合わせて 10 体のカードが荒ぶって登場し、その場で切り替わる。最後に絵師のクレジット -->
-            <div class="kz-track" id="kz-track">
-                <div class="kz-stage" id="kz-stage">
-                    <p class="kz-kicker">KITAZUNAS</p>
-                    <div class="kz-cards" id="kz-cards"></div>
-                    <p class="kz-hint"><i class="ico ico-swipe-v"></i>スクロールで次へ</p>
-                </div>
-            </div>
-
-            <div class="party-roster reveal" id="party-roster" role="list">
-                <!-- 顔アイコンは JavaScript で生成 -->
-            </div>
-
-            <div class="status-window reveal" id="character-card" aria-live="polite">
-                <!-- ステータス窓は JavaScript で生成 -->
-            </div>
-            <div class="chapter-nav">
-                <button class="pixel-btn" type="button" onclick="prevCharacter()" data-se="select" aria-label="前の仲間">◀</button>
-                <div class="chapter-dots" id="character-dots"></div>
-                <button class="pixel-btn" type="button" onclick="nextCharacter()" data-se="select" aria-label="次の仲間">▶</button>
-            </div>
-        </section>
-
-        <!-- ===== 遊び方: 順路 ＋ 太鼓の試し打ち ＋ 実画面 ===== -->
-        <section id="game-section" class="screen play-screen">
-            <h2 class="screen-title reveal"><span>遊び方</span><small>HOW TO PLAY</small></h2>
-
-            <div class="cinema reveal" id="cinema">
-                <img class="cinema-bg parallax" data-depth="0.06" src="images/site/kenta-op.jpg" alt="新幹線で秋田へ向かう健太">
-                <div class="cinema-shade"></div>
-                <div class="cinema-text">
-                    <span class="cinema-kicker">PROLOGUE</span>
-                    <h3 class="one">祖父の依頼で、秋田へ。</h3>
-                    <p class="one"><i class="ico ico-lantern"></i>魂の提灯を集める旅</p>
-                </div>
-            </div>
-            <div class="route reveal" aria-label="旅の順路">
-                <span class="route-stop is-open"><img src="images/kitazunasozai/map/namahage_map/namahage1.png" alt=""><b>男鹿</b><small>11/11</small></span>
-                <span class="route-stop"><img src="images/kitazunasozai/map/inaniwaudon/inaniwaudon1.png" alt=""><b>湯沢</b><small>12/11</small></span>
-                <span class="route-stop"><img src="images/kitazunasozai/map/other/kantou.png" alt=""><b>秋田</b><small><i class="ico ico-lock"></i></small></span>
-                <span class="route-stop"><img src="images/kitazunasozai/map/tatsukozou/tatsukozou1.png" alt=""><b>三湖</b><small><i class="ico ico-lock"></i></small></span>
-                <span class="route-stop"><img src="images/kitazunasozai/map/akitainu/akitainu1.png" alt=""><b>大館</b><small><i class="ico ico-lock"></i></small></span>
-                <span class="route-stop"><img src="images/kitazunasozai/map/kiritanpo/kiritanpo1.png" alt=""><b>鹿角</b><small><i class="ico ico-lock"></i></small></span>
-            </div>
-
-            <!-- 操作: 絵で示す 3 つ -->
-            <ul class="howto reveal" aria-label="操作">
-                <li><i class="ico ico-tap"></i><b>触れる</b><small>健太が歩く</small></li>
-                <li><i class="ico ico-drum"></i><b>叩く</b><small>太鼓で祭</small></li>
-                <li><i class="ico ico-manga"></i><b>読む</b><small>動く漫画</small></li>
-            </ul>
-
-            <!-- 太鼓の試し打ち -->
-            <div class="taiko-stage reveal" id="taiko-stage">
-                <div class="taiko-hud">
-                    <span class="taiko-label one"><i class="ico ico-drum"></i>祠の試練</span>
-                    <span class="taiko-combo" id="taiko-combo">0 連鎖</span>
-                </div>
-                <div class="taiko-drum" id="taiko-drum" role="button" tabindex="0" aria-label="太鼓を叩く。タップでドン、縦になぞってカッ">
-                    <img class="taiko-img" src="images/site/taiko.png" alt="" draggable="false">
-                    <div class="taiko-judge" id="taiko-judge" aria-live="polite"></div>
-                </div>
-                <p class="taiko-help"><span><i class="ico ico-tap"></i>ドン</span><span><i class="ico ico-swipe-v"></i>カッ</span></p>
-            </div>
-
-            <div class="bento reveal">
-                <a class="bento-tile bento-wide" href="#" onclick="return openGame(event)" data-se="confirm">
-                    <img src="images/screens/play-6.jpg" alt="">
-                    <span class="bento-cap one"><i class="ico ico-tap"></i>触れた場所へ、健太が歩く</span>
-                </a>
-                <div class="bento-tile">
-                    <img src="images/story1.png" alt="">
-                    <span class="bento-cap one"><i class="ico ico-manga"></i>動く漫画</span>
-                </div>
-                <div class="bento-tile bento-taiko">
-                    <img src="images/screens/play-4.jpg" alt="">
-                    <span class="bento-cap one"><i class="ico ico-drum"></i>太鼓で祭</span>
-                </div>
-                <div class="bento-tile bento-tall">
-                    <img src="images/site/allstand-wide.jpg" alt="" class="bento-cast">
-                    <span class="bento-cap one"><i class="ico ico-brush"></i>絵: 緒方孝治 ／ 手塚屋</span>
-                </div>
-            </div>
-
-            <!-- 実画面: スマホの枠の中で横に送る -->
-            <div class="screens-block reveal">
-                <p class="sub-note one"><i class="ico ico-swipe"></i>SCREENS</p>
-                <div class="phone-frame">
-                    <div class="phone-notch" aria-hidden="true"></div>
-                    <div class="phone-screen" id="phone-screen">
-                        <figure><img src="images/screens/title.jpg" alt="タイトル画面" loading="lazy"><figcaption>タイトル</figcaption></figure>
-                        <figure><img src="images/screens/play-1.jpg" alt="新幹線で秋田へ向かう健太" loading="lazy"><figcaption>新幹線で秋田へ</figcaption></figure>
-                        <figure><img src="images/screens/play-3.jpg" alt="祖父・雅弘の依頼" loading="lazy"><figcaption>祖父の依頼</figcaption></figure>
-                        <figure><img src="images/screens/play-4.jpg" alt="真面目の国の子ども" loading="lazy"><figcaption>真面目の国</figcaption></figure>
-                        <figure><img src="images/screens/play-5.jpg" alt="真面目の国の大人" loading="lazy"><figcaption>真面目の国の大人</figcaption></figure>
-                        <figure><img src="images/screens/play-6.jpg" alt="秋田県のマップ" loading="lazy"><figcaption>秋田のマップ</figcaption></figure>
-                    </div>
-                    <div class="phone-dots" id="phone-dots" aria-hidden="true"></div>
-                </div>
-                <div class="center-row">
-                    <a class="big-btn big-btn-play one" id="screens-play-link" href="https://kitazuna-test.vercel.app/" target="_blank" rel="noopener" onclick="return openGame(event)" data-se="confirm"><i class="ico ico-play"></i>ブラウザで遊ぶ</a>
-                    <p class="sub-note one" id="screens-play-note">開発版・11/11 正式公開</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===== 本: アイテム入手 ===== -->
-        <section id="book-section" class="screen item-screen">
-            <h2 class="screen-title reveal"><span>ファンブック</span><small>ITEM</small></h2>
-
-            <div class="item-get" id="item-get">
-                <p class="item-get-text one" id="item-get-text">ファンブック1巻 を みつけた！</p>
-                <div class="item-sparkles" aria-hidden="true"></div>
-            </div>
-
-            <div class="book-layout reveal">
-                <div class="book-cover-wrap">
-                    <img src="images/book_vol1.jpg" alt="Kitazuna 未来杉の守護者 公式ファンブック 1 男鹿編 表紙" class="book-cover" id="book-cover">
-                </div>
-                <div class="rpg-window book-text">
-                    <h3 class="book-title one">公式ファンブック 1 男鹿編</h3>
-                    <div class="book-chips">
-                        <span class="chip chip-gold"><i class="ico ico-calendar"></i>11.11</span>
-                        <span class="chip"><i class="ico ico-yen"></i>500円</span>
-                        <span class="chip"><i class="ico ico-kindle"></i>Unlimited</span>
-                    </div>
-                    <div class="layers" aria-label="各章の3層">
-                        <div class="layer"><img src="images/story2.png" alt=""><b>漫画</b><small>7コマ</small></div>
-                        <div class="layer"><img src="images/kitazunasozai/map/kiritanpo/kiritanpo1.png" alt="" class="is-pixel"><b>文化</b><small>秋田の話</small></div>
-                        <div class="layer"><img src="images/faces/31.jpg" alt="" class="is-pixel"><b>作り方</b><small>AIの裏側</small></div>
-                    </div>
-                    <details class="more">
-                        <summary>収録内容</summary>
-                        <p class="book-subtitle">ナギサとナマハゲが語る秋田の文化と、AIゲーム開発の手引き</p>
-                        <ul class="book-list">
-                            <li>ストーリー編: 真面目の国に、影が目覚める／来たっすな、秋田／ナギサの幼い日、ナマハゲへの憧れ／祠の試練／ナマハゲとの対話</li>
-                            <li>ゲーム作り編: AIとMCPで作る、秋田のゲーム／AIでキャラクターを作る（緒方さんの原案を、AIでどう動く姿にしたか）</li>
-                            <li>第2巻は「湯沢編＋プログラミング編」。巻はゲームの章と一緒に進みます</li>
-                        </ul>
-                    </details>
-                    <a class="big-btn big-btn-book one" id="book-amazon-link" href="https://www.amazon.co.jp/dp/B0HMTVHVN9" target="_blank" rel="noopener" data-se="confirm"><i class="ico ico-cart"></i>Amazonで予約</a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===== 最新情報: クエスト掲示板 ===== -->
-        <section id="follow-section" class="screen board-screen">
-            <h2 class="screen-title reveal"><span>最新情報</span><small>QUEST BOARD</small></h2>
-            <div class="board-grid reveal">
-                <a class="poster poster-youtube" id="follow-youtube" href="https://www.youtube.com/@if-juku" target="_blank" rel="noopener" data-se="confirm">
-                    <span class="poster-pin" aria-hidden="true"></span>
-                    <img class="poster-art" src="images/kitazunasozai/map/hanabi/hanabi1.png" alt="">
-                    <span class="poster-label"><i class="ico ico-youtube"></i>YouTube</span>
-                    <span class="poster-title one">ショート動画</span>
-                </a>
-                <a class="poster poster-x" id="follow-x" href="https://x.com/kitazunaakita" target="_blank" rel="noopener" data-se="confirm">
-                    <span class="poster-pin" aria-hidden="true"></span>
-                    <img class="poster-art" src="images/kitazunasozai/map/other/kantou.png" alt="">
-                    <span class="poster-label"><i class="ico ico-x"></i>X</span>
-                    <span class="poster-title one">おしらせ</span>
-                </a>
-                <a class="poster poster-note" id="follow-note" href="https://note.com/ifjuku" target="_blank" rel="noopener" data-se="confirm">
-                    <span class="poster-pin" aria-hidden="true"></span>
-                    <img class="poster-art" src="images/kitazunasozai/map/other/tourou.png" alt="">
-                    <span class="poster-label"><i class="ico ico-note"></i>note</span>
-                    <span class="poster-title one">制作の裏側</span>
-                </a>
-                <a class="poster poster-instagram" id="follow-instagram" href="https://www.instagram.com/if_juku" target="_blank" rel="noopener" data-se="confirm">
-                    <span class="poster-pin" aria-hidden="true"></span>
-                    <img class="poster-art" src="images/kitazunasozai/map/sakura/sakura1.png" alt="">
-                    <span class="poster-label"><i class="ico ico-instagram"></i>Instagram</span>
-                    <span class="poster-title one">場面と絵</span>
-                </a>
-            </div>
-        </section>
-
-        <!-- ===== 作者: 巻物 ===== -->
-        <section id="author-section" class="screen scroll-screen">
-            <h2 class="screen-title reveal"><span>作者</span><small>AUTHOR</small></h2>
-
-            <div class="author-stage reveal">
-                <img class="author-nagisa parallax" data-depth="0.1" src="images/site/nagisa-stand.png" alt="ナギサ。作者の自画像でもある">
-                <div class="makimono">
-                    <div class="makimono-roll makimono-top" aria-hidden="true"></div>
-                    <div class="makimono-paper">
-                        <h3 class="vision-title">秋田へのラブレター</h3>
-                        <p class="vision-quote">ナギサは女のナマハゲ。僕自身の話でもあります。</p>
-                        <details class="more more-paper">
-                            <summary>つづきを読む</summary>
-                            <p>既存の枠から弾かれても、本物の自分の形を作って出す。それがこの物語の核です。</p>
-                            <p>Kitazuna は、僕が作りたいから作っているゲームです。衰退に向かうと言われる秋田の象徴たちが束になって、未来を守る。それを形にしたかった。</p>
-                            <p>最初に仲間になるナギサは、女のナマハゲです。本来、ナマハゲは男しかなれません。それでも諦めず、自分なりの正解、新しいナマハゲの形を作って世に出していく。</p>
-                            <p>秋田の守り神たちは緒方孝治さんが、健太と杉野家の人々は手塚屋さんが描いてくださいました。残りのほとんどは、僕一人とAIで作っています。その作り方は、公式ファンブックにそのまま書いています。</p>
-                        </details>
-                    </div>
-                    <div class="makimono-roll makimono-bottom" aria-hidden="true"></div>
-                </div>
-            </div>
-
-            <div class="team-grid reveal" id="team-grid">
-                <!-- JavaScript で生成 -->
-            </div>
-
-            <p class="press-line one reveal"><i class="ico ico-press"></i>取材・画像利用は紹介目的で自由</p>
-        </section>
-
-        <!-- ===== フッター: セーブ画面 ===== -->
-        <footer class="screen save-screen" id="footer">
-            <div class="save-window reveal">
-                <p class="save-q one">冒険を きろくしますか？</p>
-                <div class="save-choices">
-                    <a class="save-yes one" id="footer-note" href="https://note.com/ifjuku" target="_blank" rel="noopener" data-se="confirm"><span class="menu-cursor" aria-hidden="true"></span>はい<i class="ico ico-note"></i></a>
-                    <a class="save-alt one" href="#" onclick="return openGame(event)" data-se="confirm"><span class="menu-cursor" aria-hidden="true"></span>ゲームへ<i class="ico ico-play"></i></a>
-                </div>
-                <div class="save-sns">
-                    <a id="footer-youtube" href="https://www.youtube.com/@if-juku" target="_blank" rel="noopener" aria-label="YouTube"><i class="ico ico-youtube"></i></a>
-                    <a id="footer-x" href="https://x.com/kitazunaakita" target="_blank" rel="noopener" aria-label="X"><i class="ico ico-x"></i></a>
-                    <a id="footer-instagram" href="https://www.instagram.com/if_juku" target="_blank" rel="noopener" aria-label="Instagram"><i class="ico ico-instagram"></i></a>
-                    <a id="footer-note2" href="https://note.com/ifjuku" target="_blank" rel="noopener" aria-label="note"><i class="ico ico-note"></i></a>
-                </div>
-            </div>
-
-            <nav class="footer-nav one reveal" aria-label="サイト内">
-                <a href="#story-section">物語</a>
-                <a href="#character-section">仲間</a>
-                <a href="#game-section">遊び方</a>
-                <a href="#book-section">本</a>
-                <a href="#follow-section">情報</a>
-                <a href="#author-section">作者</a>
-            </nav>
-
-            <div class="credits reveal">
-                <p class="credits-title">STAFF</p>
-                <p class="one"><span>企画・物語・開発</span>高崎翔太</p>
-                <p class="one"><span>守り神デザイン</span>緒方孝治</p>
-                <p class="one"><span>健太・杉野家</span>手塚屋</p>
-                <p class="one"><span></span>秋田県</p>
-                <p class="credits-thanks" id="credits-thanks">THANK YOU FOR PLAYING</p>
-                <p class="copyright one">&copy; 2026 Shota Takasaki / Kitazuna Project</p>
-            </div>
-        </footer>
-
-        <!-- 画面の下を歩く健太（スクロールの進みに合わせて進む） -->
-        <div class="walker" id="walker" aria-hidden="true">
-            <img src="images/kitazunasozai/character/kenta/kentawalk/kentawalk1.png" alt="" id="walker-img">
-        </div>
-
-        <!-- 隠し要素: ナマハゲが現れた！ -->
-        <div class="namahage-pop" id="namahage-pop" aria-hidden="true">
-            <img src="images/kitazunasozai/map/namahage_map/namahage1.png" alt="">
-            <p>ナマハゲが あらわれた！</p>
-        </div>
-
-        <!-- ゲージ MAX: 魂の提灯が満ちた！（最下部まで読むと一度だけ） -->
-        <div class="gauge-full" id="gauge-full" aria-hidden="true">
-            <div class="gauge-full-lanterns" id="gauge-full-lanterns"></div>
-            <div class="gauge-full-box">
-                <img class="gauge-full-lantern" src="images/site/soul-lantern.png" alt="">
-                <p class="gauge-full-text">魂の提灯が 満ちた！</p>
-                <p class="gauge-full-sub">仲間たちが あつまってきた</p>
-            </div>
-            <div class="parade" id="parade"></div>
-        </div>
-
-        <button class="back-to-top" id="back-to-top" type="button" onclick="scrollToTop()" aria-label="タイトルへ戻る">▲<small>TITLE</small></button>
-    </main>
-
-    <script src="links.js"></script>
-    <script src="script.js"></script>
+<script src="links.js"></script>
+<script type="importmap">{ "imports": { "three": "./journey/vendor/three/build/three.module.min.js", "three/addons/": "./journey/vendor/three/examples/jsm/" } }</script>
+<script type="module" src="journey/app.js"></script>
 </body>
 </html>

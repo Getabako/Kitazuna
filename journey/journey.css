@@ -1,0 +1,560 @@
+/* Kitazuna 3Dの旅: 固定した 3D 背景の上に、場面ごとの中身を画面中央へ出す。
+   決まり: 入れ物＝透けない面と細い線（影なし）／押せるもの＝色＋下のふち影で浮かせ、押すと沈む／説明＝平ら。
+   文字は本文 17px 以上・行間 1.8 以上・字間 0.04em。絵文字は使わない。 */
+:root { --gold:#ffc86a; --gold-d:#a8702a; --cream:#fff4dc; --ink:rgba(10,14,34,.96); --line:rgba(255,200,106,.5); --main:#e0452e; --main-d:#8e2114; --green:#2f9a5a; --green-d:#175c34; --navy:#0b1230; --hd:58px; --shade:0; }
+* { box-sizing:border-box; }
+html { font-size:17px; -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--navy); color:var(--cream); font-family:'Noto Sans JP',sans-serif; font-weight:700; line-height:1.85; letter-spacing:.04em; overflow-x:clip; }
+img { max-width:100%; display:block; }
+button { font:inherit; color:inherit; letter-spacing:inherit; }
+h1,h2,h3,p,ul,ol,figure { margin:0; padding:0; } ul,ol { list-style:none; }
+.hd { font-family:'Reggae One','Noto Sans JP',sans-serif; font-weight:400; }
+#bg { position:fixed; inset:0; width:100vw; height:100lvh; display:block; z-index:0; }
+.shade { position:fixed; inset:0; z-index:2; pointer-events:none; background:rgba(5,8,26,.7); opacity:var(--shade); backdrop-filter:blur(7px) saturate(.75); -webkit-backdrop-filter:blur(7px) saturate(.75); }
+.bgonly .pin, .bgonly .next, .bgonly .hud, .bgonly .shade, .bgonly .loading, .bgonly .walker, .bgonly .cue { display:none !important; }
+
+/* ---------- 幕開け: 「来たっすな」が打ち込まれ、準備ができたら戸が左右にひらく ---------- */
+.loading { position:fixed; inset:0; z-index:60; overflow:hidden; transition:visibility 0s 1.9s; }
+.ready .loading { visibility:hidden; pointer-events:none; }
+.door { position:absolute; top:0; bottom:0; width:calc(50% + 1px); background:linear-gradient(180deg,#16204e,#070b22); box-shadow:inset 0 0 0 5px var(--gold-d), inset 0 0 90px rgba(0,0,0,.6); transition:transform 1.25s cubic-bezier(.72,0,.18,1) .5s; }
+.door::after { content:""; position:absolute; inset:14px; border:2px solid rgba(255,200,106,.35); border-radius:6px; background:repeating-linear-gradient(0deg,transparent 0 62px,rgba(255,200,106,.12) 62px 64px),repeating-linear-gradient(90deg,transparent 0 62px,rgba(255,200,106,.12) 62px 64px); }
+.door.l { left:0; } .door.r { right:0; }
+.ready .door.l { transform:translateX(-103%); } .ready .door.r { transform:translateX(103%); }
+.loading__in { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; transition:opacity .45s, transform .6s; }
+.ready .loading__in { opacity:0; transform:scale(1.4); }
+.loading__rays { position:absolute; left:50%; top:42%; width:150vmax; height:150vmax; margin:-75vmax; background:repeating-conic-gradient(rgba(255,180,90,.16) 0 6deg, transparent 6deg 18deg); -webkit-mask:radial-gradient(circle,#000 0,transparent 58%); mask:radial-gradient(circle,#000 0,transparent 58%); animation:spin 26s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading__lan { position:absolute; inset:0; pointer-events:none; }
+.loading__lan i { position:absolute; bottom:-60px; left:calc(var(--i) * 6.6% + 1%); width:26px; height:52px; background:url(../images/site/soul-lantern.png) center/contain no-repeat; filter:drop-shadow(0 0 12px rgba(255,170,80,.9)); animation:lanup calc(3.4s + var(--i) * .17s) linear calc(var(--i) * -.53s) infinite; }
+@keyframes lanup { to { transform:translateY(-118vh) translateX(18px); opacity:.2; } }
+.loading__chara { position:relative; height:min(34svh,270px); filter:drop-shadow(0 0 26px rgba(255,170,80,.75)); animation:charain .9s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes charain { 0% { transform:translateY(40px) scale(.7); opacity:0; } }
+.crest { position:relative; display:flex; gap:.04em; font-size:clamp(40px,13vw,84px); line-height:1.2; color:#fff3d2; text-shadow:0 0 22px rgba(255,170,80,.95), 0 5px 0 #5a1a0c; }
+.crest span { display:inline-block; animation:stamp .5s cubic-bezier(.2,1.4,.4,1) both; animation-delay:calc(var(--i) * .22s + .2s); }
+@keyframes stamp { 0% { transform:scale(3.4); opacity:0; } 60% { opacity:1; } }
+.rail { position:relative; width:min(72vw,340px); height:14px; border-radius:7px; background:rgba(4,6,20,.8); box-shadow:0 0 0 2px var(--gold-d); overflow:hidden; }
+.rail span { display:block; height:100%; width:0; background:linear-gradient(90deg,#ff9a3a,#fff0b8); transition:width .35s; }
+.loading__txt { position:relative; font-size:18px; color:var(--gold); }
+.loading__txt b { margin-left:.5em; font-size:22px; color:#fff; }
+.loading__tri { position:relative; display:flex; align-items:center; gap:10px; width:min(92vw,400px); padding:8px 10px; border-radius:12px; background:rgba(4,6,20,.72); border:1.5px solid var(--line); font-size:15px; font-weight:500; line-height:1.7; text-align:left; }
+.loading__tri img { width:54px; height:72px; object-fit:cover; border-radius:6px; flex:none; }
+.loading__tri p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* ---------- 上の帯: 絆の提灯（仲間が増えるとともる）・いまの場所・地図・音 ---------- */
+.hud { position:fixed; z-index:20; top:0; left:0; right:0; height:var(--hd); display:flex; align-items:center; gap:8px; padding:6px 8px; background:linear-gradient(180deg,rgba(6,9,28,.92),rgba(6,9,28,.6) 70%,transparent); }
+.hud__mid { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.hud__place { font-family:'DotGothic16',sans-serif; font-weight:400; font-size:15px; line-height:1.2; color:var(--gold); white-space:nowrap; }
+.hud__bond { display:flex; gap:3px; }
+.hud__bond i { width:22px; height:22px; border-radius:50%; background:#1c2244 center top/cover no-repeat; border:1.5px solid rgba(255,255,255,.22); filter:grayscale(1) brightness(.45); transition:filter .5s, box-shadow .5s, transform .5s; }
+.hud__bond i.on { filter:none; border-color:var(--gold); box-shadow:0 0 10px rgba(255,170,80,.9); }
+.hud__bond i.new { transform:scale(1.5); }
+.ib { flex:none; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:12px; background:var(--gold); color:#3a2208; font-size:19px; box-shadow:0 4px 0 var(--gold-d); cursor:pointer; }
+.ib:active { transform:translateY(3px); box-shadow:0 1px 0 var(--gold-d); }
+.ib.off { background:#5a6288; color:#e8ecff; box-shadow:0 4px 0 #2c3252; }
+
+/* ---------- 場面と、場面の間 ---------- */
+.stop { position:relative; height:95svh; }
+.stop.first { height:70svh; }
+.run { height:115svh; pointer-events:none; }
+.pin { position:fixed; z-index:5; top:var(--hd); left:0; right:0; bottom:0; display:grid; place-items:center; padding:6px; opacity:0; visibility:hidden; pointer-events:none; overflow:hidden; --s:0; }
+.fit { --fit:1; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; width:100%; transform:translateY(calc((1 - var(--in,1)) * 26px)) scale(calc(var(--fit) * (.94 + .06 * var(--in,1)))); }
+.pin[data-on] .fit > * { pointer-events:auto; }
+/* 場面の中の部品: 場面内の進み具合 --s に合わせて 1 つずつ現れる（時間ではなくスクロール連動） */
+.sq { --k:clamp(0, calc((var(--s) - var(--a,0)) / var(--w,.07)), 1); opacity:var(--k); transform:translateY(calc((1 - var(--k)) * 22px)) scale(calc(.92 + var(--k) * .08)); }
+.sq--stamp { transform:scale(calc(2.2 - var(--k) * 1.2)); }
+.sq--wipe { transform:none; clip-path:inset(0 calc((1 - var(--k)) * 100%) 0 0); }
+.sq--iris { transform:none; clip-path:circle(calc(var(--k) * 78%) at 50% 50%); }
+.sq--left { transform:translateX(calc((1 - var(--k)) * -40px)); }
+.sq--right { transform:translateX(calc((1 - var(--k)) * 40px)); }
+
+/* 場面の間に出る題名: 上寄りに大きく、--p（0〜1）で一文字ずつ現れる */
+.next { position:fixed; z-index:4; left:0; right:0; top:calc(var(--hd) + 14svh); margin:0; padding:0 12px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; pointer-events:none; opacity:clamp(0, calc(1 - var(--out,0) * 2.6), 1); transform:translateY(calc(var(--out,0) * -7svh)); }
+.next__t { font-family:'Reggae One',sans-serif; font-size:min(17vw, 100px, calc(78vw / (var(--m,5) * 1.08))); line-height:1.25; letter-spacing:.06em; color:#fff3d2; -webkit-text-stroke:.12em #3a1408; paint-order:stroke fill; text-shadow:0 6px 18px rgba(0,0,0,.9), 0 0 30px rgba(255,150,60,.6); }
+.next__t span { display:block; white-space:nowrap; }
+.next__t span.sub { font-size:.5em; color:var(--gold); }
+.next__t i { --k:clamp(0, calc(var(--p,0) * (var(--n) + .6) - var(--i)), 1); display:inline-block; font-style:normal; opacity:var(--k); transform:translateY(calc((1 - var(--k)) * .5em)) scale(calc(1.6 - var(--k) * .6)); }
+.next__bar { width:min(60vw,300px); height:5px; border-radius:3px; background:var(--gold); transform:scaleX(var(--p,0)); }
+.cue { position:fixed; z-index:4; left:0; right:0; bottom:9svh; text-align:center; font-size:26px; color:var(--gold); pointer-events:none; transition:opacity .3s; text-shadow:0 2px 8px #000; }
+.cue i { animation:cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0%,100% { transform:translateY(0); opacity:.5; } 50% { transform:translateY(8px); opacity:1; } }
+[data-reading] .cue, [data-foot] .cue { opacity:0; }
+
+/* ---------- 入れ物・押せるもの ---------- */
+.panel { width:min(100%,560px); padding:14px 12px; border-radius:20px; background:var(--ink); border:1.5px solid var(--line); text-align:center; display:grid; gap:10px; justify-items:center; }
+.panel > * { min-width:0; max-width:100%; }
+/* 場面の入れ物は、部品が出るのに合わせて巻物のように上下へひらく（空の箱を見せない） */
+.pin .panel { overflow:hidden; align-content:start; grid-auto-rows:max-content; max-height:calc(clamp(.2, (var(--s) + .17) / (var(--end,.5) + .05), 1) * var(--H, 2000px)); }
+.h2 { font-family:'Reggae One',sans-serif; font-weight:400; font-size:clamp(26px,7.4vw,38px); line-height:1.35; color:#fff3d2; }
+.kick { font-family:'DotGothic16',sans-serif; font-weight:400; font-size:15px; line-height:1.2; letter-spacing:.2em; color:var(--gold); }
+.p { font-size:17px; font-weight:500; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:54px; padding:8px 20px; border:0; border-radius:16px; background:var(--main); color:#fff; font-size:18px; font-weight:900; text-decoration:none; box-shadow:0 6px 0 var(--main-d); cursor:pointer; white-space:nowrap; }
+.btn:active { transform:translateY(4px); box-shadow:0 2px 0 var(--main-d); }
+.btn.gold { background:linear-gradient(180deg,#ffe2a0,#ffc86a); color:#3a2208; box-shadow:0 6px 0 var(--gold-d); }
+.btn.gold:active { box-shadow:0 2px 0 var(--gold-d); }
+.btn.green { background:var(--green); box-shadow:0 6px 0 var(--green-d); } .btn.green:active { box-shadow:0 2px 0 var(--green-d); }
+.btn.sm { min-height:46px; padding:6px 14px; font-size:17px; border-radius:13px; }
+.btn.xl { min-height:64px; font-size:22px; padding:10px 28px; }
+.btn.pulse { animation:pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 50% { filter:brightness(1.18); transform:translateY(-2px); } }
+.btns { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.chip { display:inline-flex; align-items:center; gap:6px; padding:1px 10px; border-radius:6px; background:rgba(255,244,220,.1); font-size:15px; line-height:1.7; color:var(--cream); white-space:nowrap; }
+.chip.ch { background:#fff3d2; color:#3a1408; }
+.chip.open { background:var(--green); color:#fff; } .chip.soon { background:#e8a02a; color:#2a1804; }
+.pic { position:relative; width:100%; border-radius:12px; overflow:hidden; }
+.pic img { width:100%; aspect-ratio:16/9; object-fit:cover; }
+.pic figcaption { text-wrap:balance; position:absolute; left:0; right:0; bottom:0; padding:18px 8px 4px; background:linear-gradient(transparent,rgba(5,8,26,.92)); font-family:'Reggae One',sans-serif; font-weight:400; font-size:19px; line-height:1.4; color:#fff3d2; }
+
+/* はじまり */
+.hero { width:min(100%,560px); display:grid; gap:10px; justify-items:center; text-align:center; }
+.hero__logo { width:min(86vw,420px); filter:drop-shadow(0 6px 18px rgba(0,0,0,.8)); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.hero__logo.shake { animation:shake .3s; } @keyframes shake { 25% { transform:rotate(-3deg) scale(1.04); } 75% { transform:rotate(3deg) scale(1.04); } }
+.hero__tag { padding:4px 14px; border-radius:10px; background:var(--ink); font-size:17px; line-height:1.7; }
+.badges { display:flex; gap:6px; }
+.badges li { display:flex; align-items:center; gap:6px; font-size:15px; line-height:1.7; padding:0 8px; background:rgba(10,14,34,.8); border-radius:6px; }
+.badges i { color:var(--gold); }
+.menu { display:grid; gap:11px; width:min(100%,330px); }
+.menu .btn { width:100%; justify-content:flex-start; padding-left:16px; }
+.menu .btn img { width:40px; height:40px; object-fit:cover; border-radius:8px; image-rendering:auto; background:#fff3d2; }
+.menu .btn small { margin-left:auto; font-size:15px; font-weight:700; opacity:.9; }
+
+/* 会話の窓（ナギサの案内。押すと次へ） */
+.msg { position:relative; width:100%; display:flex; gap:10px; align-items:center; padding:8px 10px; border-radius:12px; background:#101a44; border:2px solid #7f9cff; text-align:left; cursor:pointer; box-shadow:0 5px 0 #26336e; }
+.msg:active { transform:translateY(3px); box-shadow:0 2px 0 #26336e; }
+.msg img { width:60px; height:60px; border-radius:8px; flex:none; }
+.msg b { display:block; font-family:'DotGothic16',sans-serif; font-weight:400; font-size:15px; line-height:1.3; color:var(--gold); }
+.msg p { font-size:17px; line-height:1.6; min-height:3.2em; }
+.msg em { position:absolute; right:10px; bottom:2px; font-style:normal; color:var(--gold); animation:cue 1.2s infinite; }
+/* その土地の守り神の札（押すとくわしい紹介がひらく） */
+.who { display:grid; gap:8px; width:100%; }
+.whocard { display:flex; align-items:center; gap:10px; width:100%; padding:6px 10px 6px 6px; border:0; border-radius:14px; background:#fff3d2; color:#2a1608; text-align:left; box-shadow:0 5px 0 #b89a62; cursor:pointer; }
+.whocard:active { transform:translateY(3px); box-shadow:0 2px 0 #b89a62; }
+.whocard img { width:56px; height:56px; border-radius:10px; object-fit:cover; object-position:top; flex:none; background:#e8d8b0; }
+.whocard b { display:block; font-family:'Reggae One',sans-serif; font-weight:400; font-size:21px; line-height:1.3; }
+.whocard > span { flex:1; min-width:0; } .whocard span { display:block; text-wrap:balance; font-size:15px; line-height:1.4; font-weight:700; color:#6a4a2a; }
+.whocard i { margin-left:auto; color:var(--main); font-size:18px; }
+.whocard.small img { width:44px; height:44px; } .whocard.small b { font-size:18px; }
+
+/* 遊び方・太鼓 */
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; }
+.tiles li { display:flex; flex-direction:column; align-items:center; padding:8px 2px; border-radius:12px; background:rgba(255,244,220,.08); font-size:17px; line-height:1.5; }
+.tiles li i { font-size:28px; height:38px; display:grid; place-items:center; color:var(--gold); }
+.tiles li img { height:54px; width:auto; object-fit:contain; margin-bottom:2px; border-radius:6px; }
+.tiles li small { font-size:15px; font-weight:500; color:#d8d0ba; }
+.taiko { position:relative; width:min(60vw,210px); aspect-ratio:1; border:0; padding:0; background:none; cursor:pointer; touch-action:none; -webkit-tap-highlight-color:transparent; filter:drop-shadow(0 8px 0 rgba(0,0,0,.5)); }
+.taiko img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.taiko.don { animation:don .16s; } .taiko.ka { animation:ka .16s; }
+@keyframes don { 40% { transform:scale(.9) translateY(6px); } } @keyframes ka { 40% { transform:rotate(-5deg) scale(.96); } }
+.taiko__judge { position:absolute; left:0; right:0; top:34%; font-family:'Reggae One',sans-serif; font-size:30px; color:#fff; -webkit-text-stroke:5px #8e2114; paint-order:stroke fill; opacity:0; pointer-events:none; }
+.taiko__judge.show { animation:judge .5s; } @keyframes judge { 0% { opacity:1; transform:scale(1.6); } 70% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:translateY(-16px); } }
+.taiko__row { display:flex; align-items:center; justify-content:space-between; width:100%; font-size:17px; }
+.taiko__combo { font-family:'DotGothic16',sans-serif; font-weight:400; color:var(--gold); font-size:19px; }
+.taiko__help { display:flex; gap:16px; font-size:17px; } .taiko__help i { color:var(--gold); margin-right:6px; }
+.quake { animation:quake .4s; } @keyframes quake { 20% { transform:translate(-5px,3px); } 40% { transform:translate(5px,-3px); } 60% { transform:translate(-3px,-2px); } 80% { transform:translate(3px,2px); } }
+/* 実画面（スマホの枠の中で横に送る） */
+.phone { width:min(58vw,214px); padding:8px 6px; border-radius:26px; background:#0a0c18; border:2px solid #5a6288; }
+.phone__scr { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; border-radius:16px; scrollbar-width:none; } .phone__scr::-webkit-scrollbar { display:none; }
+.phone__scr figure { position:relative; flex:0 0 100%; scroll-snap-align:center; }
+.phone__scr img { width:100%; aspect-ratio:9/16; object-fit:cover; }
+.phone__scr figcaption { position:absolute; left:0; right:0; bottom:0; padding:14px 4px 4px; background:linear-gradient(transparent,rgba(0,0,0,.85)); font-size:15px; line-height:1.5; }
+.swipe { font-size:15px; color:var(--gold); line-height:1.4; } .swipe i { margin:0 6px; }
+/* 本 */
+.get { font-family:'DotGothic16',sans-serif; font-weight:400; font-size:17px; line-height:1.5; color:#3a2208; background:var(--gold); padding:2px 12px; border-radius:6px; }
+.bookrow { display:flex; gap:12px; align-items:center; width:100%; text-align:left; }
+.bookrow > img { width:38%; border-radius:6px; box-shadow:0 0 26px rgba(255,190,90,.7); animation:float 3s ease-in-out infinite; }
+@keyframes float { 50% { transform:translateY(-6px) rotate(-1.5deg); } }
+.bookrow h3 { font-family:'Reggae One',sans-serif; font-weight:400; font-size:21px; line-height:1.45; color:#fff3d2; }
+.bookrow .chips { justify-content:flex-start; margin-top:6px; }
+/* 最新情報（掲示板の札） */
+.posters { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }
+.poster { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 4px 8px; border-radius:10px; background:#f6e9c8; color:#2a1608; text-decoration:none; box-shadow:0 6px 0 #a88a52; font-size:17px; line-height:1.5; }
+.poster:active { transform:translateY(4px); box-shadow:0 2px 0 #a88a52; }
+.poster::before { content:""; position:absolute; top:-6px; left:50%; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:var(--main); box-shadow:0 2px 0 var(--main-d); }
+.poster img { height:58px; image-rendering:pixelated; }
+.poster b { display:flex; align-items:center; gap:6px; font-size:18px; } .poster span { font-size:15px; font-weight:700; color:#6a4a2a; }
+/* 仲間（顔の札を押すと紹介がひらく） */
+.roster { display:grid; grid-template-columns:repeat(5,1fr); gap:8px 6px; width:100%; }
+.roster button { position:relative; width:100%; min-width:0; padding:0; border:0; background:none; cursor:pointer; display:grid; justify-items:center; gap:1px; }
+.roster img { width:100%; aspect-ratio:1; object-fit:cover; object-position:top; border-radius:12px; border:2px solid #fff3d2; box-shadow:0 5px 0 #8a7448; background:#e8d8b0; }
+.roster button:active img { transform:translateY(3px); box-shadow:0 2px 0 #8a7448; }
+.roster span { font-size:15px; line-height:1.3; white-space:nowrap; transform:scale(.86); transform-origin:50% 0; margin-top:5px; }
+.roster em { position:absolute; top:-4px; right:-2px; font-style:normal; font-size:13px; line-height:1.4; padding:0 5px; border-radius:5px; background:var(--green); color:#fff; }
+.credit { display:flex; align-items:center; gap:8px; width:100%; font-size:15px; line-height:1.5; text-align:left; }
+.credit img { width:46%; border-radius:8px; }
+/* 作者（巻物） */
+.author { display:flex; gap:8px; align-items:flex-end; width:100%; }
+.author > img { width:30%; flex:none; filter:drop-shadow(0 0 14px rgba(255,170,80,.6)); }
+.maki { flex:1; padding:10px 10px 12px; background:linear-gradient(180deg,#f6e9c8,#ecd9a8); color:#2a1608; border-radius:4px; border-top:9px solid #7a4a2c; border-bottom:9px solid #7a4a2c; text-align:left; display:grid; gap:6px; }
+.maki h2 { font-family:'Reggae One',sans-serif; font-weight:400; letter-spacing:0; white-space:nowrap; font-size:min(5vw,22px); line-height:1.4; color:#8e2114; }
+.maki p { font-size:17px; line-height:1.75; }
+.team { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; width:100%; }
+.team li { min-width:0; display:grid; justify-items:center; font-size:13px; line-height:1.35; }
+.team img { width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); }
+.team b { font-size:14px; white-space:nowrap; } .team span { font-weight:500; color:#d8d0ba; white-space:nowrap; transform:scale(.9); }
+.press { font-size:15px; font-weight:500; line-height:1.6; } .press i { color:var(--gold); margin-right:6px; }
+.void { width:1px; height:1px; }
+
+/* ---------- 下からひらく紙（あらすじ・紹介・地図・豆知識など、長い中身はここで読む） ---------- */
+.sheet { position:fixed; inset:0; z-index:40; display:none; flex-direction:column; background:rgba(5,8,26,.6); }
+.sheet.open { display:flex; }
+.sheet__box { margin-top:auto; max-height:92svh; display:flex; flex-direction:column; background:#fbf2dc; color:#2a1608; border-radius:22px 22px 0 0; border-top:5px solid var(--gold-d); animation:up .28s cubic-bezier(.2,.9,.3,1); }
+@keyframes up { 0% { transform:translateY(40%); opacity:0; } }
+.sheet__bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1.5px solid #dcc89a; }
+.sheet__bar b { font-family:'Reggae One',sans-serif; font-weight:400; font-size:21px; line-height:1.4; }
+.sheet__body { overflow-y:auto; padding:14px 14px 28px; display:grid; gap:12px; -webkit-overflow-scrolling:touch; }
+.sheet__body p { font-size:17px; font-weight:500; line-height:1.9; }
+.sheet__body .lead { font-weight:900; color:#8e2114; }
+.sheet__body img.wide { width:100%; border-radius:12px; }
+.sheet__body .stand { height:min(40svh,300px); width:auto; margin:0 auto; }
+.sheet__body .faces { display:flex; gap:6px; justify-content:center; } .sheet__body .faces img { width:22%; border-radius:10px; }
+.sheet__body .role { text-align:center; font-weight:900; color:#6a4a2a; }
+.sheet__body li { font-size:17px; font-weight:500; line-height:1.85; padding-left:1.1em; text-indent:-1.1em; } .sheet__body li::before { content:"・"; color:var(--main); }
+.tri { display:flex; gap:10px; align-items:flex-start; padding:8px; border-radius:12px; background:#fff; border:1.5px solid #dcc89a; }
+.tri img { width:84px; aspect-ratio:9/16; object-fit:cover; border-radius:8px; flex:none; }
+.map { position:relative; width:min(78%,280px); margin:0 auto; }
+.map img { width:100%; }
+.map button { position:absolute; width:44px; height:44px; margin:-22px; border:0; background:none; cursor:pointer; display:grid; place-items:center; }
+.map button i { width:22px; height:22px; border-radius:50%; background:#8a8fa8; border:3px solid #fff; box-shadow:0 3px 0 rgba(0,0,0,.45); font-style:normal; }
+.map button.open i { background:var(--green); } .map button.soon i { background:#e8a02a; }
+.legend { display:flex; gap:14px; justify-content:center; font-size:15px; } .legend i { display:inline-block; width:14px; height:14px; border-radius:50%; background:#8a8fa8; margin-right:5px; vertical-align:-2px; } .legend .open { background:var(--green); } .legend .soon { background:#e8a02a; }
+.route { display:grid; gap:9px; }
+.route button { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:5px 12px; border:0; border-radius:13px; background:#fff; color:#2a1608; text-align:left; box-shadow:0 5px 0 #c8b07a; cursor:pointer; font-size:17px; line-height:1.4; }
+.route button:active { transform:translateY(3px); box-shadow:0 2px 0 #c8b07a; }
+.route img { width:36px; height:36px; image-rendering:pixelated; object-fit:contain; flex:none; }
+.route b { font-weight:900; } .route small { display:block; font-size:15px; font-weight:500; color:#6a4a2a; } .route i { margin-left:auto; color:var(--main); }
+
+/* ---------- 画面の下を歩く健太・かくし要素 ---------- */
+.walker { position:fixed; z-index:6; bottom:4px; left:0; width:44px; pointer-events:none; transform:translateX(calc(var(--wx,0) * (100vw - 44px))) scaleX(var(--wd,1)); transition:opacity .3s; }
+.walker img { width:44px; image-rendering:pixelated; }
+[data-reading] .walker, [data-foot] .walker { opacity:0; }
+.pop { position:fixed; z-index:55; inset:0; display:grid; place-items:center; align-content:center; gap:8px; background:rgba(5,8,26,.86); opacity:0; visibility:hidden; transition:.3s; text-align:center; }
+.pop.show { opacity:1; visibility:visible; }
+.pop img { width:min(60vw,240px); image-rendering:pixelated; animation:don .5s infinite; }
+.pop p { font-family:'DotGothic16',sans-serif; font-weight:400; font-size:22px; }
+.scorepop { position:fixed; z-index:50; font-family:'DotGothic16',sans-serif; font-size:20px; pointer-events:none; animation:score .8s forwards; }
+@keyframes score { to { transform:translateY(-60px); opacity:0; } }
+
+/* ---------- 結び: 足元の帯が下からせり上がって広がり、最後に「はじめる」が出る ---------- */
+.foot { position:relative; z-index:8; --f:0; --g:0; }
+.foot__sheet { overflow:clip; background:#0e1638; transform-origin:50% 0; transform:scale(calc(.8 + var(--f) * .2)); border-radius:calc((1 - var(--f)) * 44px) calc((1 - var(--f)) * 44px) 0 0; box-shadow:0 -4px 0 var(--gold); }
+.save { padding:30px 14px 26px; display:grid; gap:16px; justify-items:center; text-align:center; }
+.save__win { width:min(100%,420px); padding:14px 12px 18px; border-radius:14px; background:#101a44; border:3px solid #fff; display:grid; gap:12px; justify-items:center; }
+.save__win p { font-family:'DotGothic16',sans-serif; font-weight:400; font-size:20px; }
+.sns { display:flex; gap:12px; } .sns a { width:50px; height:50px; display:grid; place-items:center; border-radius:14px; background:#fff3d2; color:#2a1608; font-size:22px; box-shadow:0 5px 0 #a88a52; text-decoration:none; } .sns a:active { transform:translateY(3px); box-shadow:0 2px 0 #a88a52; }
+.staff { display:grid; gap:2px; font-size:17px; line-height:1.8; } .staff span { display:inline-block; min-width:9.5em; text-align:right; margin-right:1em; font-size:15px; font-weight:500; color:#b8c0e0; }
+.staff .t { font-family:'DotGothic16',sans-serif; font-weight:400; letter-spacing:.3em; color:var(--gold); }
+.thanks { font-family:'DotGothic16',sans-serif; font-weight:400; font-size:19px; letter-spacing:.14em; color:var(--gold); }
+.copy { font-size:14px; font-weight:500; color:#b8c0e0; }
+.end { height:100svh; padding:var(--hd) 8px 8px; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at 50% 60%, #7a2a14 0%, #2a1030 55%, #0e1638 100%); }
+.end .fit { opacity:var(--g); transform:translateY(calc((1 - var(--g)) * 40px)) scale(calc(var(--fit,1) * (.9 + var(--g) * .1))); }
+.final { width:min(100%,520px); display:grid; gap:12px; justify-items:center; text-align:center; }
+.final__pic { width:min(92%,400px); border-radius:16px; border:3px solid var(--gold); }
+.final h2 { font-family:'Reggae One',sans-serif; font-weight:400; font-size:clamp(30px,9vw,46px); line-height:1.35; color:#fff3d2; text-shadow:0 0 22px rgba(255,170,80,.8); }
+
+@media (min-width:821px) { :root { --hd:66px; } .hud__bond i { width:30px; height:30px; } .panel { padding:20px 22px; } }
+@media (prefers-reduced-motion: reduce) { .crest span, .cue i, .loading__rays, .loading__lan i, .btn.pulse, .bookrow > img { animation:none; } }
+
+/* ---------- ページ: 場面の中身は、押して開かずスクロールで 1 枚ずつ替わる ---------- */
+.pages { display:grid; grid-template-columns:minmax(0,1fr); width:min(100%,560px); }
+.pages > .pg { grid-area:1/1; align-self:center; justify-self:center; width:100%; max-height:none; opacity:0; visibility:hidden; will-change:opacity,transform; }
+.pips { display:flex; gap:6px; justify-content:center; padding-top:2px; } .pips i { width:20px; height:4px; border-radius:2px; background:rgba(255,244,220,.22); } .pips i.on { background:var(--gold); }
+.txt { width:100%; font-size:17px; font-weight:500; line-height:1.8; text-align:left; }
+.txt.tease { font-weight:900; color:var(--gold); }
+.who2 { display:flex; align-items:center; gap:12px; width:100%; text-align:left; }
+.who2 img { width:66px; height:66px; border-radius:50%; object-fit:cover; object-position:top; flex:none; border:2px solid var(--gold); background:#e8d8b0; }
+.who2 b { display:block; font-family:'Reggae One',sans-serif; font-weight:400; font-size:24px; line-height:1.35; color:#fff3d2; }
+.who2 em { display:block; font-style:normal; font-size:15px; line-height:1.5; color:var(--gold); text-wrap:balance; }
+.trid { display:flex; align-items:center; gap:10px; width:100%; padding:8px; border-radius:12px; background:rgba(255,244,220,.08); text-align:left; }
+.trid img { width:62px; aspect-ratio:9/16; object-fit:cover; border-radius:8px; flex:none; }
+.trid p { font-size:17px; font-weight:500; line-height:1.7; }
+.msg { cursor:default; box-shadow:none; } .msg:active { transform:none; box-shadow:none; }
+.roster span { position:relative; display:grid; justify-items:center; min-width:0; }
+.roster img { box-shadow:none; border-width:1.5px; }
+.roster b { font-size:15px; font-weight:700; line-height:1.3; white-space:nowrap; transform:scale(.86); transform-origin:50% 0; margin-top:5px; }
+.list { display:grid; gap:10px; width:100%; text-align:left; } .list li { font-size:17px; font-weight:500; line-height:1.8; } .list b { display:block; font-weight:900; color:var(--gold); }
+.maki.wide { width:100%; gap:12px; padding:14px 14px 16px; } .maki.wide p { line-height:1.85; font-weight:500; }
+.mapflat { position:relative; width:min(86%,300px); } .mapflat img { width:100%; }
+.mapflat span { position:absolute; display:flex; align-items:center; gap:4px; transform:translate(-9px,-50%); white-space:nowrap; }
+.mapflat span i { width:16px; height:16px; border-radius:50%; background:#8a8fa8; border:2px solid #fff; flex:none; }
+.mapflat span.open i { background:var(--green); } .mapflat span.soon i { background:#e8a02a; }
+.mapflat span b { font-size:14px; line-height:1.2; padding:1px 5px; border-radius:5px; background:rgba(10,14,34,.86); color:#fff3d2; }
+.legend.dark { color:var(--cream); }
+
+/* ---------- こうご期待（まだ公開していない土地）: 押せない図 ---------- */
+.soonT { font-family:'Reggae One',sans-serif; font-weight:400; font-size:44px; line-height:1.3; letter-spacing:.06em; color:#fff3d2; text-shadow:0 0 24px rgba(180,140,255,.7); }
+.soonrow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; width:100%; }
+.soonrow span { position:relative; display:grid; justify-items:center; gap:4px; }
+.soonrow img { width:100%; aspect-ratio:1; object-fit:contain; filter:brightness(0) invert(.32); image-rendering:pixelated; }
+.soonrow i { position:absolute; top:26%; left:50%; transform:translateX(-50%); font-size:18px; color:var(--gold); }
+.soonrow b { font-size:15px; font-weight:700; line-height:1.4; color:var(--cream); white-space:nowrap; }
+
+/* ---------- 幕開け（作り直し）: 題名を大きく、守り神が次々に飛び込む ---------- */
+.door { background:linear-gradient(165deg,#d8362a 0%,#8a1230 46%,#1c1244 100%); box-shadow:inset 0 0 0 5px var(--gold-d), inset 0 0 120px rgba(0,0,0,.55); }
+.door::after { background:none; border-color:rgba(255,200,106,.55); }
+.loading__in { justify-content:flex-start; gap:8px; padding:max(14px,4svh) 12px max(18px,4svh); }
+.loading__rays { top:50%; background:repeating-conic-gradient(rgba(255,226,150,.26) 0 5deg, transparent 5deg 15deg); }
+.loading__speed { position:absolute; inset:0; background:repeating-linear-gradient(0deg, transparent 0 34px, rgba(255,255,255,.1) 34px 37px, transparent 37px 90px); animation:speed .35s linear infinite; -webkit-mask:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000); mask:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000); }
+@keyframes speed { to { background-position:0 90px; } }
+.loading__logo { position:relative; width:min(84vw,380px); filter:drop-shadow(0 8px 0 rgba(0,0,0,.35)) drop-shadow(0 0 28px rgba(255,200,106,.7)); animation:stamp .6s cubic-bezier(.2,1.4,.4,1) both; }
+.loading__cast { position:relative; flex:1; width:100%; min-height:0; }
+.bc { position:absolute; inset:0; display:grid; place-items:end center; opacity:0; animation:bcin 5s linear infinite; animation-delay:calc(var(--i) * .5s); }
+.bc img { height:100%; max-width:118%; object-fit:contain; filter:drop-shadow(0 0 26px rgba(255,190,90,.85)); }
+.bc.lock img { filter:brightness(0) drop-shadow(0 0 16px rgba(190,150,255,.9)); }
+.bc b { position:absolute; top:26%; left:50%; transform:translateX(-50%); font-family:'Reggae One',sans-serif; font-weight:400; font-size:min(34vw,150px); line-height:1; color:var(--gold); text-shadow:0 6px 0 #5a1a0c, 0 0 30px rgba(255,170,80,.9); }
+@keyframes bcin { 0% { opacity:0; transform:translateX(var(--dx)) scale(1.9) skewX(-14deg); } 2.6% { opacity:1; transform:translateX(0) scale(1) skewX(0); } 3.6% { transform:scale(1.08); } 4.6%, 9.6% { opacity:1; transform:translateX(0) scale(1); } 11.6% { opacity:0; transform:translateX(calc(var(--dx) * -1)) scale(.86) skewX(14deg); } 100% { opacity:0; } }
+.crest { font-size:clamp(34px,11vw,64px); }
+@media (prefers-reduced-motion: reduce) { .bc { animation:none; } .bc:first-child { opacity:1; } .loading__speed { animation:none; } }
+/* ---------- 下に寄せる場面（背景を見せる） ---------- */
+.pin.low { place-items:start center; padding-top:10px; }
+/* ---------- 旅の地図: 市の形と、現れ方 ---------- */
+.amap { position:relative; width:min(82%,290px); margin:0 auto; }
+.amap svg { display:block; width:100%; overflow:visible; }
+.amap path { fill:#2a3158; stroke:#8a93c8; stroke-width:.9; stroke-linejoin:round; opacity:0; transform-box:fill-box; transform-origin:center; }
+.amap path.open { fill:#2f9e58; stroke:#c8ffd8; } .amap path.soon { fill:#d8922a; stroke:#ffe9b0; }
+.on .amap path, .amap.on path { animation:cityin .5s cubic-bezier(.2,1.3,.4,1) both; animation-delay:calc(var(--i) * 45ms); }
+.on .amap path.open, .amap.on path.open { animation:cityin .5s cubic-bezier(.2,1.3,.4,1) both, cityglow 2.2s ease-in-out infinite; animation-delay:calc(var(--i) * 45ms), 1.7s; }
+.on .amap path.soon, .amap.on path.soon { animation:cityin .5s cubic-bezier(.2,1.3,.4,1) both, soonglow 1.6s ease-in-out infinite; animation-delay:calc(var(--i) * 45ms), 1.7s; }
+@keyframes cityin { from { opacity:0; transform:translateY(-16px) scale(.6); } to { opacity:1; transform:none; } }
+@keyframes cityglow { 50% { fill:#62e090; filter:drop-shadow(0 0 7px #62e090); } }
+@keyframes soonglow { 50% { fill:#ffc04a; filter:drop-shadow(0 0 7px #ffc04a); } }
+.amap .pn { position:absolute; display:grid; justify-items:center; gap:0; transform:translate(-50%,-100%); opacity:0; white-space:nowrap; padding:0; border:0; background:none; color:inherit; font:inherit; }
+.on .amap .pn, .amap.on .pn { animation:pindrop .55s cubic-bezier(.2,1.6,.4,1) both; animation-delay:calc(1.35s + var(--i) * .12s); }
+@keyframes pindrop { from { opacity:0; transform:translate(-50%,-260%) scale(.4); } to { opacity:1; transform:translate(-50%,-100%) scale(1); } }
+.amap .pn i { position:relative; font-size:26px; line-height:1; color:#8a8fa8; filter:drop-shadow(0 2px 0 rgba(0,0,0,.5)); }
+.amap .pn.locked i { font-size:15px; }
+.amap .pn.open i { color:#fff; animation:pinbob 1s ease-in-out infinite; } .amap .pn.soon i { color:#fff3d2; animation:pinbob 1.4s ease-in-out infinite; }
+.amap .pn.open::after, .amap .pn.soon::after { content:""; position:absolute; left:50%; top:22px; width:14px; height:8px; margin-left:-7px; border-radius:50%; border:2px solid #fff; animation:ping 1.5s ease-out infinite; }
+@keyframes pinbob { 50% { transform:translateY(-6px); } } @keyframes ping { from { transform:scale(.6); opacity:1; } to { transform:scale(3.4); opacity:0; } }
+.amap .pn b { order:-1; font-size:14px; line-height:1.3; padding:0 5px; border-radius:5px; background:rgba(10,14,34,.86); color:#fff3d2; }
+.amap .pn.open b { background:var(--green); color:#fff; } .amap .pn.soon b { background:#e8a02a; color:#2a1608; }
+.amap button.pn { cursor:pointer; min-width:44px; min-height:44px; align-content:end; }
+@media (prefers-reduced-motion: reduce) { .amap path, .amap .pn { animation:none !important; opacity:1; } }
+/* ---------- まだ出ていない仲間は黒い影に「？」 ---------- */
+.hud__bond i.lock { background:#04050c !important; filter:none; border-color:rgba(255,200,106,.35); display:grid; place-items:center; }
+.hud__bond i.lock::after { content:"?"; font:900 13px/1 'Noto Sans JP',sans-serif; color:var(--gold); }
+.roster .lock img { filter:brightness(0); border-color:rgba(255,200,106,.4); }
+.roster .lock i { position:absolute; top:16%; left:0; right:0; text-align:center; font:900 26px/1.2 'Noto Sans JP',sans-serif; color:var(--gold); }
+.roster .lock b { color:#8a8fa8; }
+/* ---------- 作者・チーム ---------- */
+.maki .sign { text-align:right; font-family:'Reggae One',sans-serif; font-size:19px; color:#8e2114; }
+.maki.wide h2 { font-size:min(6.4vw,27px); }
+.team i { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-size:20px; color:var(--gold); background:rgba(255,244,220,.1); margin-bottom:3px; }
+/* ---------- ファンブックの収録内容（絵で見せる） ---------- */
+.toc__h { display:flex; align-items:center; gap:8px; width:100%; padding-bottom:4px; border-bottom:2px solid var(--gold-d); font-family:'Reggae One',sans-serif; font-size:21px; line-height:1.4; color:#fff3d2; text-align:left; }
+.toc__h i { color:var(--gold); font-size:18px; } .toc__h small { margin-left:auto; font-family:'Noto Sans JP',sans-serif; font-size:15px; font-weight:700; color:var(--gold); }
+.toc__pics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; width:100%; } .toc__pics.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.toc__pics li { position:relative; border-radius:10px; overflow:hidden; transform:rotate(-1.5deg); border:2px solid #fff3d2; } .toc__pics li:nth-child(2n) { transform:rotate(1.5deg); }
+.toc__pics img { width:100%; aspect-ratio:4/3; object-fit:cover; } .toc__pics.two img { aspect-ratio:16/9; }
+.toc__pics span { position:absolute; left:0; right:0; bottom:0; padding:12px 2px 2px; background:linear-gradient(transparent,rgba(5,8,26,.94)); font-size:15px; font-weight:700; line-height:1.4; white-space:nowrap; transform-origin:50% 100%; }
+.toc__pics:not(.two) span { font-size:13px; }
+.toc__next { display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; border-radius:12px; background:rgba(255,244,220,.08); text-align:left; font-size:15px; font-weight:500; line-height:1.5; }
+.toc__next > i { color:var(--gold); } .toc__next b { display:block; font-size:17px; font-weight:900; } .toc__next .chip { margin-left:auto; flex:none; }
+
+/* ---------- 結び（作り直し）: 遊ぶ・読む・追いかける ---------- */
+.end { height:auto; min-height:100svh; }
+.final { gap:14px; }
+.lineup { display:flex; align-items:flex-end; justify-content:center; width:86%; height:92px; }
+.lineup span { position:relative; flex:1 1 0; min-width:0; height:100%; }
+.lineup img { position:absolute; left:-40%; bottom:0; width:180%; height:100%; object-fit:contain; object-position:50% 100%; filter:drop-shadow(0 0 8px rgba(255,190,90,.8)); }
+.lineup .lock img { filter:brightness(0) drop-shadow(0 0 5px rgba(190,150,255,.7)); }
+.lineup b { position:absolute; top:22%; left:0; right:0; text-align:center; font:900 20px/1 'Noto Sans JP',sans-serif; color:var(--gold); }
+.btn.wide { width:min(100%,340px); } .btn small { margin-left:6px; padding:0 8px; border-radius:6px; background:rgba(0,0,0,.22); font-size:15px; font-weight:700; line-height:1.7; }
+.follow__t { margin-top:8px; font-size:17px; font-weight:700; color:#fff3d2; } .follow__t i { color:var(--gold); margin-right:8px; }
+.follow { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:min(100%,340px); }
+.follow a { display:grid; justify-items:center; gap:2px; padding:10px 4px 8px; border-radius:14px; background:#fff3d2; color:#2a1608; font-size:16px; font-weight:900; line-height:1.4; text-decoration:none; box-shadow:0 5px 0 #a88a52; }
+.follow a i { font-size:26px; } .follow a:active { transform:translateY(3px); box-shadow:0 2px 0 #a88a52; }
+.save { padding:26px 14px 30px; }
+
+/* ---------- 幕開けの背景: 守り神ごとに描いた絵を、登場に合わせて切り替える ---------- */
+.loading__bgs { position:absolute; inset:0; overflow:hidden; background:#140a1c; }
+.loading__bgs i { position:absolute; inset:-4%; background:center/cover no-repeat; opacity:0; animation:bgin 9s linear infinite; animation-delay:calc(var(--i) * .9s); }
+.loading__bgs::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(10,6,24,.5) 0%,transparent 26%,transparent 62%,rgba(10,6,24,.86) 100%); }
+@keyframes bgin { 0% { opacity:0; transform:scale(1.14); } 2% { opacity:1; } 10% { opacity:1; transform:scale(1); } 12.5% { opacity:0; transform:scale(1); } 100% { opacity:0; } }
+.bc { animation-duration:9s; animation-delay:calc(var(--i) * .9s); }
+.loading__rays { opacity:.45; mix-blend-mode:screen; } .loading__speed { opacity:.6; }
+.bc.lock img { filter:brightness(0) drop-shadow(0 0 18px rgba(255,240,200,.95)); }
+@media (prefers-reduced-motion: reduce) { .loading__bgs i { animation:none; } .loading__bgs i:first-child { opacity:1; } }
+
+/* ---------- 題の意味がかわり続ける: 来たっすな → 北綱 → 北の絆 → 秋田 × 絆 ---------- */
+.names { position:relative; width:100%; height:calc(clamp(34px,11vw,64px) * 1.25 + 30px); }
+.names p { position:absolute; inset:0; display:grid; justify-items:center; align-content:center; opacity:0; animation:namein 8s linear infinite; animation-delay:calc(var(--i) * 2s); }
+.names b { font-weight:400; font-size:clamp(34px,11vw,64px); line-height:1.25; white-space:nowrap; color:#fff3d2; text-shadow:0 0 22px rgba(255,170,80,.95), 0 5px 0 #5a1a0c; }
+.names small { font-size:16px; font-weight:700; line-height:1.6; letter-spacing:.12em; color:var(--gold); text-shadow:0 2px 6px #000; }
+@keyframes namein { 0% { opacity:0; transform:translateY(22px) scale(.7) rotate(-4deg); } 3% { opacity:1; transform:scale(1.12); } 5%, 22% { opacity:1; transform:none; } 25% { opacity:0; transform:translateY(-18px) scale(1.25); } 100% { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .names p { animation:none; } .names p:first-child { opacity:1; } }
+.loading__bgs::after { background:linear-gradient(180deg,rgba(10,6,24,.5) 0%,transparent 26%,transparent 56%,rgba(10,6,24,.94) 86%); }
+
+/* ---------- 仲間: スクロールで 1 人ずつ出てくる ---------- */
+.roster { grid-template-columns:repeat(3,1fr); gap:14px 10px; }
+.roster span { opacity:clamp(0, calc((var(--s) - var(--k) * .035 + .02) * 40), 1); transform:translateY(calc((1 - clamp(0, calc((var(--s) - var(--k) * .035 + .02) * 40), 1)) * 26px)) scale(calc(.6 + clamp(0, calc((var(--s) - var(--k) * .035 + .02) * 40), 1) * .4)); }
+.roster b { font-size:17px; transform:none; }
+.roster .more i { width:100%; aspect-ratio:1; display:grid; place-items:center; border-radius:12px; background:#04050c; border:1.5px solid rgba(255,200,106,.4); font:900 40px/1 'Noto Sans JP',sans-serif; color:var(--gold); } .roster .more b { color:#8a8fa8; }
+/* ---------- つくった人: ゲームの仲間の一覧と、会話ウィンドウ ---------- */
+.lead { font-family:'Reggae One',sans-serif; font-weight:400; font-size:clamp(24px,7.4vw,32px); line-height:1.45; color:#fff3d2; text-shadow:0 0 18px rgba(255,170,80,.7); }
+.party { display:grid; gap:6px; width:100%; }
+.party li { display:grid; grid-template-columns:40px 1fr auto; align-items:center; gap:10px; padding:6px 12px; border-radius:10px; background:rgba(255,244,220,.07); font-family:'DotGothic16',sans-serif; text-align:left; }
+.party i { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-size:18px; color:var(--gold); background:rgba(255,244,220,.1); }
+.party b { font-size:19px; font-weight:400; line-height:1.5; } .party span { font-size:16px; color:var(--gold); }
+.rpg { position:relative; width:100%; min-height:238px; padding:26px 16px 30px; border-radius:12px; background:rgba(8,12,40,.94); border:3px solid #fff; box-shadow:0 0 0 3px #101a44; text-align:left; }
+.rpg__name { position:absolute; top:-19px; left:12px; padding:2px 12px; border-radius:8px; background:#8e2114; border:2px solid #fff; font-family:'DotGothic16',sans-serif; font-weight:400; font-size:17px; line-height:1.7; color:#fff; } .rpg__name i { margin-right:7px; color:var(--gold); }
+.typer { font-family:'DotGothic16',sans-serif; font-size:19px; line-height:1.9; letter-spacing:.04em; white-space:pre-wrap; color:#fff; }
+.rpg__next { position:absolute; right:14px; bottom:6px; font-size:22px; color:var(--gold); opacity:0; } .rpg.done .rpg__next { opacity:1; animation:pinbob 1s ease-in-out infinite; }
+.rpg__pics { display:flex; gap:8px; justify-content:center; width:100%; } .rpg__pics img { width:22%; aspect-ratio:1; object-fit:cover; object-position:top; border-radius:10px; border:2px solid #fff3d2; } .rpg__pics img:nth-child(2n) { transform:rotate(3deg); } .rpg__pics img:nth-child(2n+1) { transform:rotate(-3deg); }
+
+/* ---------- つくった人: 絵と飾り ---------- */
+.ahero { display:flex; align-items:flex-end; justify-content:center; gap:2px; width:100%; }
+.ahero img { width:22%; flex:none; filter:drop-shadow(0 0 12px rgba(255,190,90,.7)); animation:pinbob 2.4s ease-in-out infinite; } .ahero img:last-child { animation-delay:-1.2s; }
+.ahero .lead { flex:1; min-width:0; font-size:clamp(19px,5.6vw,26px); white-space:nowrap; }
+.orn { display:flex; align-items:center; gap:10px; width:100%; } .orn i { flex:1; height:2px; background:linear-gradient(90deg,transparent,var(--gold)); } .orn i:last-child { transform:scaleX(-1); } .orn img { height:30px; filter:drop-shadow(0 0 8px rgba(255,170,80,.9)); }
+.party li { grid-template-columns:52px 1fr auto; padding:5px 12px 5px 6px; border-left:4px solid var(--gold); opacity:clamp(0, calc((var(--s) - var(--k) * .03 + .03) * 40), 1); transform:translateX(calc((1 - clamp(0, calc((var(--s) - var(--k) * .03 + .03) * 40), 1)) * -30px)); }
+.party li > img { width:52px; height:52px; border-radius:10px; object-fit:cover; object-position:top; border:2px solid #fff3d2; background:#1c2244; }
+.party li:nth-child(n+4) > img { object-fit:contain; border-color:rgba(255,243,210,.4); padding:3px; }
+.party span i { width:auto; height:auto; display:inline; background:none; font-size:14px; margin-right:6px; }
+
+/* ---------- スクロールで 1 文字ずつ／顔はぽんと出る ---------- */
+.c { opacity:0; } .c.v { opacity:1; }
+.pp { opacity:0; transform:scale(.2) rotate(-24deg); transition:transform .45s cubic-bezier(.3,1.7,.5,1), opacity .18s; } .pp.v { opacity:1; transform:none; }
+.who2.pp { opacity:1; transform:none; } .who2.pp img { opacity:0; transform:scale(.2) rotate(-24deg); transition:transform .45s cubic-bezier(.3,1.7,.5,1), opacity .18s; } .who2.pp > span { opacity:0; transform:translateX(24px); transition:transform .35s ease-out .12s, opacity .3s .12s; }
+.who2.pp.v img, .who2.pp.v > span { opacity:1; transform:none; }
+.rpg__pics img.pp.v:nth-child(2n) { transform:rotate(3deg); } .rpg__pics img.pp.v:nth-child(2n+1) { transform:rotate(-3deg); }
+.rpg__pics img { width:26%; background:#fff3d2; } .rpg__pics img.fit { object-fit:contain; object-position:center; padding:4px; }
+.rpg { min-height:0; } .rpg__name img { display:inline-block; height:1.5em; margin-right:6px; vertical-align:-.35em; }
+.pic.duo { display:grid; grid-template-columns:1fr 1fr; gap:3px; } .pic.duo img { aspect-ratio:1/1; }
+.party li { grid-template-columns:52px 1fr; grid-template-rows:auto auto; column-gap:12px; row-gap:0; } .party li > img { grid-row:1/3; } .party li b { line-height:1.4; } .party li span { font-size:15px; line-height:1.5; }
+.party li:nth-child(-n+3) > img { object-fit:cover; padding:0; } .party li:nth-child(3) > img { object-fit:contain; background:#fff3d2; }
+
+/* ---------- 祠の試練: ゲーム画面と遊び方 ---------- */
+.how .lead { font-size:clamp(22px,6.4vw,28px); }
+.how__scr { width:100%; border-radius:12px; overflow:hidden; border:3px solid #1a1f3c; box-shadow:0 0 0 2px var(--line); } .how__scr img { width:100%; display:block; }
+.how__list { display:grid; grid-template-columns:1fr 1fr; gap:10px 8px; width:100%; text-align:left; }
+.how__list li { display:grid; grid-template-columns:40px 1fr; column-gap:8px; align-items:center; }
+.how__list img { grid-row:1/3; width:40px; height:40px; object-fit:contain; }
+.how__list b { font-family:'Reggae One',sans-serif; font-weight:400; font-size:17px; line-height:1.4; color:#fff3d2; white-space:nowrap; }
+.how__list span { font-size:14px; line-height:1.5; color:var(--gold); font-weight:700; white-space:nowrap; }
+
+/* ---------- クエストボード: キャラが案内する 4 枚の札 ---------- */
+.qboard { display:grid; gap:30px; width:100%; padding-top:26px; }
+.qcard { --c:#c8102e; position:relative; display:flex; align-items:center; gap:8px; min-height:96px; padding:10px 12px 10px 128px; border-radius:14px; background:#f6e9c8; color:#2a1608; text-decoration:none; text-align:left; border-left:10px solid var(--c); box-shadow:0 6px 0 #a88a52; }
+.qcard:active { translate:0 4px; box-shadow:0 2px 0 #a88a52; }
+.qcard:nth-child(2n) { flex-direction:row-reverse; padding:10px 128px 10px 12px; border-left:0; border-right:10px solid var(--c); }
+.qcard__ch { position:absolute; left:6px; bottom:0; width:116px; height:132px; object-fit:contain; object-position:bottom; filter:drop-shadow(0 3px 0 rgba(42,22,8,.25)); pointer-events:none; }
+.qcard:nth-child(2n) .qcard__ch { left:auto; right:6px; }
+.qcard__t { flex:1; min-width:0; display:grid; }
+.qcard__t b { display:flex; align-items:center; gap:8px; font-family:'Reggae One',sans-serif; font-weight:400; font-size:24px; line-height:1.4; } .qcard__t b i { color:var(--c); font-size:22px; }
+.qcard__t span { font-size:16px; font-weight:700; line-height:1.6; letter-spacing:.04em; color:#6a4a2a; }
+.qcard__go { flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:var(--c); color:#fff; font-size:15px; }
+.qc--x { --c:#14171a; } .qc--note { --c:#2a9d6f; } .qc--ig { --c:#c13584; }
+
+.qboard { grid-template-columns:minmax(0,1fr); }
+/* ---------- 乞うご期待: 光の筋・キャラ・次回の札・「?」の札 ---------- */
+.soonP { position:relative; overflow:hidden; gap:12px; padding:18px 12px 16px; background:radial-gradient(120% 70% at 50% 22%, #2c1c5c 0%, #0b0d26 70%); }
+.soonP > * { position:relative; }
+.soonrays { position:absolute !important; left:50%; top:150px; width:900px; height:900px; margin:-450px 0 0 -450px; background:repeating-conic-gradient(rgba(255,214,130,.16) 0 7deg, transparent 7deg 20deg); -webkit-mask:radial-gradient(circle, #000 0, transparent 62%); mask:radial-gradient(circle, #000 0, transparent 62%); animation:soonspin 40s linear infinite; pointer-events:none; }
+@keyframes soonspin { to { transform:rotate(360deg); } }
+.soonhero { display:grid; grid-template-columns:1fr auto 1fr; align-items:end; width:100%; }
+.soonhero img { width:100%; max-height:190px; object-fit:contain; object-position:bottom; filter:drop-shadow(0 0 14px rgba(255,200,110,.75)); animation:pinbob 2.2s ease-in-out infinite; } .soonhero img:last-child { animation-delay:-1.1s; }
+.soonT { font-size:clamp(40px,12.5vw,54px); line-height:1.15; color:#fff3d2; text-shadow:0 3px 0 #6a2a10, 0 0 26px rgba(255,190,90,.9); animation:soonpulse 1.8s ease-in-out infinite; white-space:nowrap; }
+@keyframes soonpulse { 50% { transform:scale(1.05); } }
+.ticket { position:relative; display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:12px; width:100%; padding:10px 18px; border-radius:12px; background:linear-gradient(#ffd98a,#f0a93a); color:#2a1404; text-align:left; -webkit-mask:radial-gradient(circle at 0 50%, transparent 9px, #000 10px) left/51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 9px, #000 10px) right/51% 100% no-repeat; mask:radial-gradient(circle at 0 50%, transparent 9px, #000 10px) left/51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 9px, #000 10px) right/51% 100% no-repeat; }
+.ticket__next { grid-row:1/3; writing-mode:vertical-rl; font-family:'DotGothic16',sans-serif; font-size:15px; letter-spacing:.2em; padding-right:10px; border-right:2px dashed rgba(42,20,4,.45); height:100%; text-align:center; }
+.ticket__day { font-family:'Reggae One',sans-serif; font-weight:400; font-size:40px; line-height:1.1; letter-spacing:.04em; }
+.ticket__name { font-size:18px; font-weight:900; line-height:1.5; letter-spacing:.05em; }
+.ticket__left { position:absolute; right:22px; top:50%; transform:translateY(-50%) rotate(8deg); padding:4px 10px; border-radius:8px; background:#8e2114; color:#fff3d2; font-style:normal; font-family:'DotGothic16',sans-serif; font-size:17px; line-height:1.5; animation:soonpulse 1.2s ease-in-out infinite; }
+.soonmore { display:flex; align-items:center; gap:10px; width:100%; font-family:'DotGothic16',sans-serif; font-size:15px; letter-spacing:.2em; color:var(--gold); } .soonmore i { flex:1; height:2px; background:linear-gradient(90deg,transparent,var(--gold)); } .soonmore i:last-child { transform:scaleX(-1); }
+.soonrow span { padding:8px 2px 6px; border-radius:10px; background:rgba(255,244,220,.07); overflow:hidden; }
+.soonrow span::after { content:""; position:absolute; inset:0; background:linear-gradient(110deg, transparent 35%, rgba(255,240,200,.35) 50%, transparent 65%); transform:translateX(-120%); animation:soonshine 3s ease-in-out infinite; animation-delay:calc(var(--k) * .35s); }
+@keyframes soonshine { 0%,55% { transform:translateX(-120%); } 85%,100% { transform:translateX(120%); } }
+.soonrow img { filter:brightness(0) invert(.22); }
+.soonrow i { top:20%; font-style:normal; font-family:'Reggae One',sans-serif; font-size:26px; line-height:1; color:var(--gold); text-shadow:0 0 10px rgba(255,200,110,.9); animation:pinbob 1.6s ease-in-out infinite; animation-delay:calc(var(--k) * -.3s); }
+.soonrow i { left:0; right:0; transform:none; text-align:center; }
+
+/* ---------- トップ: ゲームのタイトル画面のように（木の札のメニュー） ---------- */
+.hero { gap:14px; }
+.hero__logo { width:min(92vw,440px); animation:logofloat 3.4s ease-in-out infinite; } @keyframes logofloat { 50% { transform:translateY(-6px); } }
+.hero__tag { background:none; padding:0; font-family:'DotGothic16',sans-serif; font-size:17px; letter-spacing:.12em; color:#fff3d2; text-shadow:0 2px 6px #000, 0 0 12px #000; }
+.tmenu { display:grid; grid-template-columns:1fr 1fr; gap:14px 12px; width:min(100%,340px); margin-top:34px; }
+.plq { position:relative; display:flex; align-items:center; justify-content:center; gap:8px; min-height:58px; padding:8px 10px; border-radius:6px; background:linear-gradient(#8a5426,#5a3214 60%,#4a2810); border:2px solid #e2b04e; outline:2px solid #2a1608; color:#ffe9a8; text-decoration:none; box-shadow:0 6px 0 #1c0e04, inset 0 0 0 2px rgba(0,0,0,.25), inset 0 10px 14px rgba(255,220,150,.12); }
+.plq:active { transform:translateY(4px); box-shadow:0 2px 0 #1c0e04, inset 0 0 0 2px rgba(0,0,0,.25); }
+.plq::before, .plq::after { content:""; position:absolute; top:50%; width:10px; height:10px; margin-top:-5px; background:#e2b04e; transform:rotate(45deg); box-shadow:0 0 0 2px #2a1608; } .plq::before { left:-7px; } .plq::after { right:-7px; }
+.plq b { font-family:'Reggae One',sans-serif; font-weight:400; font-size:19px; letter-spacing:.12em; line-height:1.4; text-shadow:0 2px 0 #2a1608; } .plq i { font-size:17px; color:#e2b04e; }
+.plq--main { grid-column:1/3; flex-direction:column; gap:0; min-height:84px; animation:plqglow 1.6s ease-in-out infinite; }
+.plq--main b { font-size:30px; letter-spacing:.34em; margin-right:-.34em; } .plq--main small { font-size:15px; font-weight:700; letter-spacing:.08em; color:#f3d9a0; }
+@keyframes plqglow { 50% { box-shadow:0 6px 0 #1c0e04, 0 0 26px rgba(255,200,100,.75), inset 0 0 0 2px rgba(0,0,0,.25), inset 0 10px 14px rgba(255,220,150,.2); } }
+.plq__ch { position:absolute; left:-4px; bottom:calc(100% - 14px); width:62px; filter:drop-shadow(0 3px 0 rgba(0,0,0,.5)); animation:pinbob 1.8s ease-in-out infinite; pointer-events:none; }
+.tinfo { font-size:15px; font-weight:700; letter-spacing:.06em; color:#fff3d2; text-shadow:0 2px 6px #000, 0 0 10px #000; } .tinfo i { margin-right:7px; color:var(--gold); }
+.tscroll { font-family:'DotGothic16',sans-serif; font-size:15px; letter-spacing:.12em; color:var(--gold); text-shadow:0 2px 6px #000; animation:tblink 1.4s steps(2) infinite; } .tscroll i { margin-right:8px; } @keyframes tblink { 50% { opacity:.25; } }
+.tmenu { margin-top:52px; } .plq__ch { left:6px; width:58px; }
+.qcard { padding-left:112px; gap:6px; } .qcard:nth-child(2n) { padding:10px 112px 10px 12px; } .qcard__ch { width:100px; } .qcard__t b { font-size:21px; gap:6px; } .qcard__t b i { font-size:19px; } .qcard__go { width:30px; height:30px; font-size:13px; }
+.ticket__left { top:8px; right:14px; transform:rotate(6deg); }
+
+/* ---------- 守り神の紹介札: 土地の絵を背に、立ち絵と名前 ---------- */
+.cc { position:relative; width:100%; margin-top:34px; }
+.cc.pp { opacity:1; transform:none; }
+.cc__stage { position:relative; height:176px; border-radius:16px; border:2px solid var(--gold); box-shadow:0 0 0 3px #1a1408, 0 0 22px rgba(255,190,90,.35); }
+.cc__bg { position:absolute; inset:0; border-radius:14px; background-size:cover; background-position:50% 60%; } .cc__bg::after { content:""; position:absolute; inset:0; border-radius:14px; background:linear-gradient(90deg, rgba(8,10,34,.9) 0%, rgba(8,10,34,.55) 45%, transparent 75%), linear-gradient(transparent 55%, rgba(8,10,34,.7)); }
+.cc__rays { position:absolute; right:-6%; bottom:-10%; width:70%; aspect-ratio:1; border-radius:50%; background:repeating-conic-gradient(rgba(255,226,150,.28) 0 8deg, transparent 8deg 22deg); -webkit-mask:radial-gradient(circle, #000 10%, transparent 68%); mask:radial-gradient(circle, #000 10%, transparent 68%); animation:soonspin 30s linear infinite; }
+.cc__ch { position:absolute; right:3%; bottom:0; height:124%; max-width:52%; object-fit:contain; object-position:bottom; filter:drop-shadow(0 0 12px rgba(255,200,110,.8)); transform-origin:50% 100%; transition:transform .5s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+.cc__plate { position:absolute; left:14px; bottom:14px; display:grid; justify-items:start; gap:6px; text-align:left; transition:transform .4s ease-out .15s, opacity .3s .15s; }
+.cc__plate em { padding:2px 12px 2px 10px; border-radius:4px 12px 12px 4px; background:var(--gold); color:#2a1608; font-style:normal; font-size:15px; font-weight:900; line-height:1.6; letter-spacing:.04em; }
+.cc__plate b { font-family:'Reggae One',sans-serif; font-weight:400; font-size:46px; line-height:1.15; letter-spacing:.06em; color:#fff3d2; -webkit-text-stroke:5px #3a1a0a; paint-order:stroke fill; text-shadow:0 4px 0 #1a0c04; }
+.cc.pp .cc__ch { opacity:0; transform:translateY(40px) scale(.7); } .cc.pp .cc__plate { opacity:0; transform:translateX(-30px); }
+.cc.pp.v .cc__ch, .cc.pp.v .cc__plate { opacity:1; transform:none; }
+/* せりふはゲームの会話の窓の形に */
+.msg { margin-top:18px; padding:20px 12px 12px; border:3px solid #fff; border-radius:12px; background:rgba(8,12,40,.94); box-shadow:0 0 0 3px #101a44; }
+.msg img { width:64px; height:64px; border:2px solid #fff3d2; }
+.msg b { position:absolute; top:-18px; left:12px; padding:2px 14px; border-radius:8px; background:#8e2114; border:2px solid #fff; font-size:16px; line-height:1.6; color:#fff; }
+.msg p { font-family:'DotGothic16',sans-serif; font-size:18px; line-height:1.7; letter-spacing:.03em; min-height:5.1em; }
+
+/* ---------- 豆知識: 写真つきの和紙の札（番号の朱印・左右交互） ---------- */
+.trihead { font-size:17px; } .trihead img { height:28px; filter:drop-shadow(0 0 8px rgba(255,170,80,.9)); }
+.pg { counter-reset:tri; }
+.trid { counter-increment:tri; position:relative; display:block; min-height:118px; margin-top:14px; padding:14px 12px 12px 112px; border-radius:4px 14px 14px 4px; background:linear-gradient(#fbf0d2,#f1e0b4); border-left:6px solid var(--main); color:#2a1608; }
+.trid img { position:absolute; left:12px; top:-10px; width:86px; aspect-ratio:3/4; object-fit:cover; object-position:top; border:3px solid #fff; border-radius:6px; transform:rotate(-4deg); box-shadow:0 3px 8px rgba(0,0,0,.45); }
+.trid p { font-size:16px; font-weight:700; line-height:1.75; letter-spacing:.03em; }
+.trid::before { content:"其の" counter(tri, cjk-ideographic); position:absolute; right:10px; top:-12px; padding:1px 10px; border-radius:4px; background:#b3261e; color:#fff3d2; font-family:'Reggae One',sans-serif; font-size:15px; line-height:1.6; transform:rotate(3deg); box-shadow:0 2px 0 #6a120c; }
+.trid:nth-of-type(2n) { padding:14px 112px 12px 12px; border-radius:14px 4px 4px 14px; border-left:0; border-right:6px solid var(--main); }
+.trid:nth-of-type(2n) img { left:auto; right:12px; transform:rotate(4deg); } .trid:nth-of-type(2n)::before { right:auto; left:10px; transform:rotate(-3deg); }
+
+/* ---------- 改行は文節のかたまりごと（単語の途中・1 文字だけの行を作らない） ---------- */
+body { word-break:auto-phrase; text-wrap:pretty; line-break:strict; }
+.ph { display:inline-block; white-space:nowrap; }
+/* ---------- 作者のことば: 写真の板＋会話の窓＋ちびキャラ ---------- */
+.talk { gap:8px; padding-top:18px; background:radial-gradient(120% 60% at 50% 0%, #26204e 0%, var(--ink) 70%); }
+.board { display:flex; justify-content:center; align-items:flex-start; gap:10px; width:100%; padding:0 4px 44px; }
+.pola { flex:0 1 31%; padding:5px 5px 2px; border-radius:4px; background:#fff8e4; box-shadow:0 4px 10px rgba(0,0,0,.5); }
+.pola img { width:100%; aspect-ratio:1; object-fit:cover; object-position:top; border-radius:2px; background:#e9dcb8; } .pola img.fit { object-fit:contain; object-position:center; padding:6px; }
+.pola figcaption { font-family:'DotGothic16',sans-serif; font-size:15px; line-height:1.6; color:#2a1608; white-space:nowrap; text-align:center; }
+.pola.pp.v:nth-child(3n+1) { transform:rotate(-5deg); } .pola.pp.v:nth-child(3n+2) { transform:rotate(3deg) translateY(10px); } .pola.pp.v:nth-child(3n) { transform:rotate(6deg); }
+.pola::before { content:""; display:block; width:38%; height:12px; margin:-11px auto 3px; background:rgba(255,214,130,.85); transform:rotate(-2deg); }
+.talk .rpg { padding:24px 16px 30px; }
+.rpg__me { position:absolute; right:10px; bottom:calc(100% - 6px); height:86px; filter:drop-shadow(0 3px 0 rgba(0,0,0,.5)); animation:pinbob 1.6s ease-in-out infinite; pointer-events:none; }
+.rpg__name { left:12px; padding:2px 16px; }
+.typer { white-space:normal; }
+
+.board { padding-bottom:78px; } .rpg__me { height:76px; }
+.end .copy { margin-top:6px; font-size:13px; opacity:.6; }
+
+/* ---------- 幕あけ: 金糸の緞帳が左右にたぐられて開く ---------- */
+.door { background:#7a1420 url(img/title/maku.jpg) 0 0 / 200% 100% no-repeat; box-shadow:inset 0 0 60px rgba(0,0,0,.35); transition:transform 1.5s cubic-bezier(.7,0,.2,1) .6s, filter 1.5s .6s; }
+.door.l { transform-origin:0 50%; } .door.r { background-position:100% 0; transform-origin:100% 50%; }
+.door::after { display:none; }
+.ready .door.l { transform:translateX(-30%) scaleX(.2); filter:brightness(.6); } .ready .door.r { transform:translateX(30%) scaleX(.2); filter:brightness(.6); }
+/* ---------- タイトルのメニュー: 秋田杉の看板 ---------- */
+.plq { min-height:66px; padding:6px 14px 10px; border:0; outline:0; border-radius:0; background:url(img/title/board_s.png) center / 100% 100% no-repeat; box-shadow:none; filter:drop-shadow(0 6px 0 #1c0e04) drop-shadow(0 8px 8px rgba(0,0,0,.5)); color:#fff3d2; }
+.plq:active { transform:translateY(4px); box-shadow:none; filter:drop-shadow(0 2px 0 #1c0e04); }
+.plq::before, .plq::after { display:none; }
+.plq b { font-size:19px; letter-spacing:.08em; color:#fff3d2; -webkit-text-stroke:4px #3a1a0a; paint-order:stroke fill; text-shadow:0 3px 0 #1a0c04; } .plq i { font-size:17px; color:#ffd77a; filter:drop-shadow(0 2px 0 #3a1a0a); }
+.plq--main { min-height:96px; padding:12px 14px 12px; background-image:url(img/title/board_l.png); animation:plqsway 2.4s ease-in-out infinite; }
+.plq--main b { font-size:32px; letter-spacing:.3em; margin-right:-.3em; -webkit-text-stroke:6px #3a1a0a; } .plq--main small { color:#ffe9a8; text-shadow:0 2px 0 #3a1a0a, 0 0 6px #3a1a0a; }
+@keyframes plqsway { 50% { filter:drop-shadow(0 6px 0 #1c0e04) drop-shadow(0 0 16px rgba(255,200,106,.85)); } }
+.plq__ch { bottom:calc(100% - 20px); }
+
+/* ---------- 小見出しは朱の帯（金のふち・両端に切れ込み）で目立たせる ---------- */
+.kick { position:relative; align-self:center; display:inline-block; padding:7px 34px 6px; font-family:'Reggae One',sans-serif; font-size:21px; line-height:1.4; letter-spacing:.14em; color:#fff3d2; text-shadow:0 2px 0 #3a0a08; background:linear-gradient(#c22d22,#7a1420); box-shadow:inset 0 3px 0 #ffd77a, inset 0 -3px 0 #ffd77a; clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%); }
+.soonmore { font-family:'Reggae One',sans-serif; font-size:20px; letter-spacing:.12em; color:#fff3d2; text-shadow:0 2px 0 #3a1a0a, 0 0 12px rgba(255,190,90,.7); } .soonmore i { height:3px; }
+.trihead { font-size:21px; } .trihead img { height:34px; }
+.follow__t { font-family:'Reggae One',sans-serif; font-weight:400; font-size:20px; letter-spacing:.1em; text-shadow:0 2px 0 #3a1a0a, 0 0 12px rgba(255,190,90,.6); }
+.sheet__bar b { padding:4px 30px 3px; font-size:22px; letter-spacing:.12em; color:#fff3d2; text-shadow:0 2px 0 #3a0a08; background:linear-gradient(#c22d22,#7a1420); box-shadow:inset 0 3px 0 #e2b04e, inset 0 -3px 0 #e2b04e; clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%); }
+
+.rpg__me { height:92px; right:8px; transform-origin:50% 100%; } .pg:not(.on) .rpg__me { animation:none; transform:scale(.4); opacity:0; } .pg.on .rpg__me { animation:mepop .45s cubic-bezier(.3,1.7,.5,1) both, pinbob 1.6s ease-in-out .45s infinite; }
+@keyframes mepop { from { transform:scale(.4) translateY(20px); opacity:0; } }
