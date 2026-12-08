@@ -592,7 +592,7 @@ export function createJourney(canvas, { onProgress } = {}) {
     const root = new THREE.Group(), model = gltf.scene; root.add(model); root.visible = false;
     const bones = {};
     model.traverse((o) => {
-      if (o.isMesh) { const map = o.material.map; if (map) map.anisotropy = 4; o.material = new THREE.MeshBasicMaterial({ map, color: SHOWN.has(n) ? 0xffffff : 0x080a18 }); o.frustumCulled = false; }
+      if (o.isMesh) { const map = o.material.map; if (map) map.anisotropy = 4; o.material = SHOWN.has(n) ? new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0x9a9a9a, roughness: 0.82 }) : new THREE.MeshBasicMaterial({ map, color: 0x080a18 }); o.frustumCulled = false; }
       if (o.isBone) bones[o.name] = { b: o, rest: o.quaternion.clone() };
     });
     model.updateMatrixWorld(true);
