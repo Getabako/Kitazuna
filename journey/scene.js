@@ -134,9 +134,19 @@ export function createJourney(canvas, { onProgress } = {}) {
     fronds(R, l, { N: 15, y0: 3.4, y1: 16, rf: (t) => 3.3 * Math.pow(1 - t, 0.9) + 0.5, nf: (t) => Math.max(5, 9 - Math.floor(t * 5)) });
     l.push([new THREE.ConeGeometry(0.4, 2.8, 6), mat4(0, 17, 0)]); l.push([new THREE.ConeGeometry(1.5, 13, 7, 1, true), mat4(0, 9.8, 0)]); return merge(l); })();
   const sakuraTrunk = merge([[cyl(0.22, 0.42, 3.6, 7), mat4(0, 1.8, 0)], [cyl(0.12, 0.2, 2.6, 6), mat4(0.9, 4, 0.2, 0, 1, 1, 1, 0, -0.7)], [cyl(0.12, 0.2, 2.6, 6), mat4(-0.9, 4, -0.2, 0, 1, 1, 1, 0, 0.7)], [cyl(0.1, 0.18, 2.4, 6), mat4(0.1, 4.2, 0.9, 0, 1, 1, 1, 0.7, 0)]]);
-  const sakuraLeaf = (() => { const R = mkR(31), l = [], b = bough(0), cg = new THREE.ConeGeometry(1, 1, 5, 1, true);
-    for (let i = 0; i < 130; i++) { const a = R() * 6.283, e = Math.pow(R(), 0.55), r = 0.3 + e * 2.3, y = 6.9 - e * e * 2 + (R() - 0.5) * 1.1, sz = 0.3 + R() * 0.34; l.push([b, mat4(Math.cos(a) * r, y, Math.sin(a) * r, R() * 6, sz * 1.5, sz * 0.75, sz * 1.2, (R() - 0.5) * 0.6, (R() - 0.5) * 0.6)]); }
-    for (let i = 0; i < 44; i++) { const a = i * 0.1428 * 2 + R() * 0.3, r = 1.5 + R() * 1.2, L = 1.4 + R() * 2.2; l.push([cg, mat4(Math.cos(a) * r, 5.6 - L / 2, Math.sin(a) * r, a, 0.16 + R() * 0.12, L, 0.34 + R() * 0.2, Math.PI + (R() - 0.5) * 0.24, (R() - 0.5) * 0.24)]); }   // しだれる枝
+  // しだれ桜: ひとつながりの花の傘。すそへ向かってひだになり、房の長さをそろえずに垂らす
+  const sakuraLeaf = (() => { const R = mkR(31), l = [], big = bough(2), NU = 120, NV = 18, P = [], U = [], I = [], RAD = 2.7, TOP = 7.5, DOME = 1.5;
+    const fold = (u) => 0.5 + 0.5 * Math.sin(11 * u + 1.3 * Math.sin(3 * u)) * 0.75 + 0.125 * Math.sin(23 * u + 0.7), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (let iu = 0; iu <= NU; iu++) { const u = iu / NU * 6.2832, f = fold(u), L = 1.5 + 1.7 * Math.pow(Math.max(0, f), 1.4) + 0.45 * Math.sin(2 * u + 1);
+      for (let iv = 0; iv <= NV; iv++) { const v = iv / NV; let r, y;
+        if (v < 0.4) { const ph = v / 0.4 * Math.PI / 2; r = RAD * Math.sin(ph); y = TOP - DOME * (1 - Math.cos(ph)); } else { const w = (v - 0.4) / 0.6; r = RAD * (1 + 0.1 * w - 0.2 * w * w); y = TOP - DOME - L * w; }
+        r *= 1 + 0.26 * (f - 0.5) * sm(0.12, 0.5, v);
+        P.push(Math.cos(u) * r, y, Math.sin(u) * r); U.push(iu / NU * 5, v * 2); } }
+    for (let iu = 0; iu < NU; iu++) for (let iv = 0; iv < NV; iv++) { const a = iu * (NV + 1) + iv, b = a + NV + 1; I.push(a, a + 1, b, a + 1, b + 1, b); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+    { const n = g.attributes.normal; for (let iv = 0; iv <= NV; iv++) { const a = iv, b = NU * (NV + 1) + iv, x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), d = Math.hypot(x, y, z) || 1; n.setXYZ(a, x / d, y / d, z / d); n.setXYZ(b, x / d, y / d, z / d); } }
+    l.push([g, null]);
+    for (let i = 0; i < 9; i++) { const a = i * 2.39996, t = (i + 0.5) / 9, r = Math.sqrt(t) * 1.7, sz = 1.15 - t * 0.25 + R() * 0.15; l.push([big, mat4(Math.cos(a) * r, TOP - 0.25 - t * 0.55, Math.sin(a) * r, R() * 6, sz, sz * 0.7, sz)]); }   // てっぺんのふくらみ
     return merge(l); })();
   const tmpM = new THREE.Matrix4(), tmpC = new THREE.Color();
   function plant(g, list, trunkGeo, trunkMat, leafGeo, leafMat) { if (!list || !list.length) return; const a = new THREE.InstancedMesh(trunkGeo, trunkMat, list.length), b = new THREE.InstancedMesh(leafGeo, leafMat, list.length);
@@ -580,7 +590,7 @@ export function createJourney(canvas, { onProgress } = {}) {
       const p = put(g, new THREE.CircleGeometry(125, 40), m, 0, 0.06, -12, [-Math.PI / 2, 0, 0]); p.renderOrder = 1; if (water) waters.push(tx); }
     build[s.kind](g);
     plant(g, g.userData.sugi, sugiTrunk, TM('bark', 2, 3), sugiLeaf, TM('foliage', 3, 1, 0xffffff, { side: THREE.DoubleSide }));
-    plant(g, g.userData.sakura, sakuraTrunk, TM('bark', 1, 2, 0x8a7a78), sakuraLeaf, TM('sakura', 2, 2));
+    plant(g, g.userData.sakura, sakuraTrunk, TM('bark', 1, 2, 0x8a7a78), sakuraLeaf, TM('sakura', 2, 2, 0xffffff, { side: THREE.DoubleSide }));
     scene.add(g); return g; });
   live.forEach((l) => { let p = l.o; while (p && p.userData.i === undefined) p = p.parent; l.g = p; });
 
