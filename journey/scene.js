@@ -361,7 +361,7 @@ export function createJourney(canvas, { onProgress } = {}) {
       // 寒風山（回転展望台）と入道崎の灯台は遠くに
       prop(g, 'kanpuzan', -50, -1, -80, 30, 0.6);
       // なまはげ立像と、なまはげ柴灯まつりの火
-      prop(g, 'namahage_statue', -7, 2.2, -24, 12, 0.5); put(g, cyl(3, 3.4, 2.2, 8), TM('stone_path', 4, 0.6), -7, 1.1, -24); shade(g, -7, -24, 5);
+      prop(g, 'namahage_statue', -7, 2.2, -24, 12, 0.5 + Math.PI); put(g, cyl(3, 3.4, 2.2, 8), TM('stone_path', 4, 0.6), -7, 1.1, -24); shade(g, -7, -24, 5);
       bonfire(g, 4.6, -11, 1.2);
       for (let i = 0; i < 8; i++) sugi(g, 26 + rnd() * 16, 14 - i * 6, 1.4 + rnd(), 0x4a7a5a);
     },
