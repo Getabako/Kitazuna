@@ -32,31 +32,26 @@ seBtn.addEventListener('click', () => { seOn = !seOn; try { localStorage.setItem
 document.addEventListener('click', (e) => { const b = e.target.closest('.btn, .poster, .route button, .map button, .ib'); if (b && b !== seBtn) (b.classList.contains('btn') ? SE.confirm : SE.select)(); });
 
 /* ---------- 内容 ---------- */
-const TRIVIA = [
-  '「来たっすな」は秋田弁で「来たんですね」「よく来たね」。作品名 Kitazuna はこの言葉遊びと AKITAKIZUNA のアナグラム。',
-  'ナマハゲは大晦日の晩、家々を回って怠け心を戒め、一年の祝福を授ける来訪神。家の主人は正装で迎え、酒と料理でもてなす。',
-  'ナマハゲの面や装束は男鹿の集落ごとに違う。なまはげ館には各地区の面がずらりと並んでいる。',
-  '男鹿・真山では毎年2月に「なまはげ柴灯まつり」。焼いた餅（護摩餅）をナマハゲに献じる。',
-  'ナマハゲは2018年、ユネスコ無形文化遺産「来訪神：仮面・仮装の神々」の一つに登録された。',
-  '小野小町は平安時代前期の歌人。湯沢市小野が生誕地と伝えられ、毎年6月に小町まつりが開かれる。',
-  '稲庭うどんは湯沢市稲庭町発祥の手延べうどん。日本三大うどんの一つに数えられる。',
-  '竿燈まつりは毎年8月3日から6日、秋田市で開かれる。竹竿に46個の提灯を吊るし、手のひら・額・肩・腰で支える。',
-  '秋田市の「ねぶり流し館」では竿燈の体験ができる。竿燈は稲穂に見立てて豊作を願うもの。',
-  '田沢湖は水深423.4メートル、日本でいちばん深い湖。湖畔には金色のたつこ像が立つ。',
-  '三湖物語では、八郎太郎が冬に田沢湖の辰子のもとへ通うため、田沢湖は冬も凍らないと語られる。',
-  '秋田犬は大館市が原産の大型の日本犬。忠犬ハチ公も大館生まれで、渋谷駅前と大館駅前に像がある。',
-  'きりたんぽは炊いたご飯を杉の串に巻いて焼いたもの。鹿角市が発祥とされ、11月11日は「きりたんぽの日」。',
-  '比内地鶏は日本三大地鶏の一つ。きりたんぽ鍋は比内地鶏のだしに、せり・舞茸・ごぼう・ねぎを入れる。',
-  '天然秋田杉は青森ヒバ・木曽ヒノキとともに日本三大美林。まっすぐで木目が細かく、曲げわっぱにも使われる。',
-  '太平山は秋田市の東にそびえる標高1170メートルの山。山頂に太平山三吉神社の奥宮がある。',
-  'スギノオウは秋田県民の「過度な真面目さ」が生んだ化身。倒すのではなく浄化するのが、この物語の目標。',
-];
+// 土地のはなし: その土地の豆知識を、守り神と健太の掛け合いで見せる（豆知識の札のページはやめて、ここに一本化・2026-12-10 本人指示）。[話す人, 顔, 言葉]
+const TALK = {
+  oga: [['nagisa', 6, 'ナマハゲは大晦日の晩に、家を一軒ずつ回るんだよ！'], ['kenta', 3, '怖がらせに来るの？'], ['nagisa', 7, 'ちがうよ！ 怠け心を戒めて、一年の祝福を授けるの！'], ['kenta', 1, 'だから正装で迎えて、酒と料理でもてなすんだね。'],
+    ['nagisa', 6, '面は集落ごとに違うの。なまはげ館にずらっと並んでるよ！'], ['kenta', 1, '2月の真山は「なまはげ柴灯まつり」だよね。'], ['nagisa', 7, 'そう！ 焼いた護摩餅をナマハゲに献じるの！'],
+    ['kenta', 1, '2018年には、ユネスコ無形文化遺産にも登録されたんだ。'], ['nagisa', 8, 'えっへん！'], ['kenta', 2, 'なんでナギサが胸を張るの……。']],
+  yuzawa: [['komachi', 13, '小野小町は平安時代前期の歌人。この湯沢市小野が生誕の地と伝わっておりますの。'], ['kenta', 1, '千年以上も前の人なんですね。'], ['komachi', 14, '毎年6月には小町まつりが開かれますわ。ぜひいらしてくださいまし！'], ['kenta', 4, '行ってみたいです！']],
+  inaniwa: [['kenta', 1, '稲庭うどんって、ここが発祥なんですか？'], ['inaniwa', 17, '……ああ。湯沢の稲庭町だ。'], ['inaniwa', 17, '手延べで作る。日本三大うどんの一つだ。'], ['kenta', 4, 'のどごしが全然違いますね！'], ['inaniwa', 18, '……そうか。']],
+  kanto: [['kanto', 19, '竿燈まつりは毎年8月3日から6日、秋田市で開かれるんです。'], ['kenta', 1, '竹竿に提灯がいくつも……！'], ['kanto', 20, '46個です。手のひら、額、肩、腰で支えます！'], ['kenta', 1, '稲穂みたいに見えるね。'], ['kanto', 19, 'はい！ 稲穂に見立てて、豊作を願うんです。'], ['kanto', 20, 'ねぶり流し館なら、竿燈の体験もできますよ！']],
+  tazawa: [['tatsuko', 23, '田沢湖の深さは423.4メートル。日本でいちばん深い湖なのよ。'], ['kenta', 3, 'そんなに深いんですか！'], ['tatsuko', 24, '湖畔には、金色のたつこ像が立っているわ。'], ['kenta', 1, '冬も凍らないって聞きました。'], ['tatsuko', 23, 'ふふ。その訳は、八郎潟で聞いてみて。']],
+  hachiro: [['hachiro', 27, '三湖物語を知っているかい？'], ['kenta', 1, '辰子姫と八郎太郎の伝説ですよね。'], ['hachiro', 28, '八郎太郎は冬になると、田沢湖の辰子のもとへ通うんだ。'], ['hachiro', 27, 'だから田沢湖は、冬も凍らないと語られているよ。'], ['kenta', 4, 'すてきな話ですね。']],
+  odate: [['akita', 31, '秋田犬は、大館市が原産の大型の日本犬だ。'], ['kenta', 1, '忠犬ハチ公も秋田犬だよね。'], ['akita', 32, 'ハチ公も大館生まれだ。像は渋谷駅前と大館駅前にある。'], ['kenta', 4, '大館にもあるんだ！']],
+  kazuno: [['tanpo', 38, 'きりたんぽは、炊いた飯を杉の串に巻いて焼くんだ！'], ['kenta', 1, '発祥はここ、鹿角なんだね。'], ['tanpo', 39, 'おう！ 11月11日は「きりたんぽの日」だぜ！'], ['torio', 42, '比内地鶏は日本三大地鶏の一つだ。覚えときな。'], ['kenta', 1, 'きりたんぽ鍋のだしも、比内地鶏だよね。'], ['torio', 43, 'せり、舞茸、ごぼう、ねぎも忘れるなよ。']],
+  taihei: [['kenta', 1, '太平山は標高1170メートル。秋田市の東にそびえる山だ。'], ['kenta', 1, '山頂には、太平山三吉神社の奥宮がある。'], ['suginoo', 0, '……天然の秋田杉は、日本三大美林の一つ。'], ['suginoo', 0, '青森ヒバ、木曽ヒノキと並ぶ。まっすぐで、木目が細かい。'], ['kenta', 1, '曲げわっぱにも使われるんだよね。']],
+};
 const triImg = (i) => `images/trivia/trivia_${String(i).padStart(2, '0')}.jpg`;
 // 章（stop = その章の場面の番号）
 const CH = [
   { number: 'プロローグ', place: '秋田へ', pin: [30, 66], state: 'open', status: '公開中', stop: 1, icon: 'site/soul-lantern.png', title: '真面目の国に、影が目覚める',
-    description: '秋田の子どもは真面目に学び、大人は真面目に働く。それ自体はこの土地の誇り。けれど度を越した真面目さが黒い念となって杉山へ吸い込まれ、封印の祠の縄が千切れる。かつて秋田を消滅の危機に落とした老木の精霊「スギノオウ」が目を覚ます。その頃、内向的な大学生・杉野健太は祖父・雅弘から「魂の提灯」と一通の紹介状を託され、新幹線で秋田へ向かっていた。',
-    tease: '紹介状に記された名は「男鹿・海風源三郎」。行けば、答えが見つかる。' },
+    description: '秋田の子どもは真面目に学び、大人は真面目に働く。それ自体はこの土地の誇り。けれど度を越した真面目さが黒い念となって杉山へ吸い込まれ、封印の祠の縄が千切れる。かつて秋田を消滅の危機に落とした老木の精霊「スギノオウ」が目を覚ます。その頃、内向的な大学生・杉野健太は祖父・雅弘から届いた一通の手紙を手に、新幹線で秋田へ向かっていた。',
+    tease: '手紙に記された名は「男鹿・海風源三郎」。行けば、答えが見つかる。' },
   { number: '第一章', place: '男鹿', pin: [17, 36], state: 'open', status: '公開中', stop: 2, icon: 'kitazunasozai/map/namahage_map/namahage1.png', title: '男鹿編　ナギサと祠の試練',
     description: '男鹿で健太を迎えるのは、祖父の戦友・海風源三郎と、ナマハゲに憧れて自分で面を作った少女ナギサ。祠へ向かうのは「男だけ」の掟。それでもナギサは健太の代わりに参道を登る。真山神社の奥、ナマハゲの祠で待つのは、太鼓を叩いて祭に入る「祠の試練」。護摩餅のもてなしと口上の意味を知り、ナギサは最初の魂の提灯を受け取る。',
     tease: 'そのものになれなくても、伝えられる。女のナマハゲ、ここに立つ。' },
@@ -81,11 +76,11 @@ const CH = [
 ];
 const face = (n) => `images/faces/${n}.jpg`;
 const WHO = {
-  kenta: { name: '杉野健太', oga: 1, role: '主人公・平凡な大学生', img: 'images/stand/kenta.jpg', faces: [1, 2, 3, 4], desc: '祖父・雅弘から「魂の提灯」と紹介状を託され、秋田へ。信じ切れないまま動くところから、守り神たちとの絆が始まる。' },
+  kenta: { name: '杉野健太', oga: 1, role: '主人公・平凡な大学生', img: 'images/stand/kenta.jpg', faces: [1, 2, 3, 4], desc: '祖父・雅弘から届いた手紙を手に、秋田へ。信じ切れないまま動くところから、守り神たちとの絆が始まる。' },
   nagisa: { name: 'ナギサ', oga: 1, role: '女のナマハゲ・最初の仲間', img: 'images/stand/nagisa.png', faces: [6, 7, 8, 9], desc: 'ナマハゲに憧れ、自分で面を作った少女。「男だけ」の掟に阻まれても諦めず、新しいナマハゲの形を作って世に出す。青い面が目印。作者がいちばん想いを重ねた守り神。' },
   genzaburo: { name: '源三郎', oga: 1, role: '男鹿の漁師・祖父の戦友', img: 'images/kitazunasozai/character/genzaburo/genzaburo_idle_0.png', pixel: 1, faces: [10, 11], desc: '海風源三郎。健太が最初に訪ねる男。真山神社へ続く参道と、ナマハゲの祠への道を示す。「精神を伝える者がいれば、令和の秋田も安泰かもしれん」と健太たちを送り出す。' },
   namahage: { name: 'ナマハゲ', oga: 1, role: '男鹿の来訪神', faces: [12], desc: '祠の試練で待つ、赤と青の面のナマハゲ。口上の意味、護摩餅のもてなしを語り、ナギサに最初の魂の提灯を渡す。' },
-  masahiro: { name: '杉野雅弘', oga: 1, role: '健太の祖父', faces: [5], desc: '健太に「魂の提灯」と、男鹿・海風源三郎への紹介状を託す。スギノオウの封印が弱まっていることを、誰より早く察していた。' },
+  masahiro: { name: '杉野雅弘', oga: 1, role: '健太の祖父', faces: [5], desc: '健太に手紙を送り、男鹿の戦友・海風源三郎を訪ねさせる。スギノオウの封印が弱まっていることを、誰より早く察していた。' },
   komachi: { name: 'コマチ', role: '伝統と現代を繋ぐインフルエンサー', img: 'images/stand/komachi.png', faces: [13, 14, 15, 16], desc: '小野小町の化身。平安時代からの美の知識をSNSで現代に伝える革新的な存在。' },
   inaniwa: { name: 'イナニワ', role: '伝統を守る稲庭うどん職人', img: 'images/stand/inaniwa.png', faces: [17, 18], desc: '稲庭うどんの老舗店主。息子カントとの世代間の葛藤を乗り越え、伝統と革新の融合を学ぶ。' },
   kanto: { name: 'カント', role: '革新を求める竿燈士', img: 'images/stand/kanto.png', faces: [19, 20, 21, 22], desc: 'イナニワの息子。父の稲庭うどんの技術を竿燈に活かし、新技「足竿燈」を完成させる。' },
@@ -103,15 +98,15 @@ const thumb = (k) => WHO[k].faces.length ? face(WHO[k].faces[0]) : WHO[k].img;
 const CH_ID = ['prologue', 'oga', 'yuzawa', 'kanto', 'tazawa', 'odate', 'kazuno', 'taihei'];
 const goOf = (c) => { const i = sIdx(CH_ID[CH.indexOf(c)]); return i < 0 ? sIdx('soon') : i; };
 const PLACES = {
-  oga: { ch: 1, pic: 'images/story1.png', who: ['nagisa'], tri: [1, 2, 3, 4], msg: 1 },
-  yuzawa: { ch: 2, pic: 'images/story2.png', who: ['komachi'], tri: [5] },
-  inaniwa: { ch: 3, pic: triImg(6), cap: '稲庭うどんの里', who: ['inaniwa'], tri: [6] },
-  kanto: { ch: 3, pic: 'images/story3.png', who: ['kanto'], tri: [7, 8] },
-  tazawa: { ch: 4, pic: 'images/story4.png', who: ['tatsuko'], tri: [9] },
-  hachiro: { ch: 4, pic: triImg(10), cap: '三湖の恋歌', who: ['hachiro', 'minamisobo'], tri: [10] },
-  odate: { ch: 5, pic: 'images/story5.png', who: ['akita', 'hiroshi'], tri: [11] },
-  kazuno: { ch: 6, pic: 'images/story6.png', who: ['tanpo', 'torio'], tri: [12, 13] },
-  taihei: { ch: 7, pic: 'images/story7.png', who: ['suginoo'], tri: [14, 15, 16] },
+  oga: { ch: 1, pic: 'images/story1.png', who: ['nagisa'] },
+  yuzawa: { ch: 2, pic: 'images/story2.png', who: ['komachi'] },
+  inaniwa: { ch: 3, pic: triImg(6), cap: '稲庭うどんの里', who: ['inaniwa'] },
+  kanto: { ch: 3, pic: 'images/story3.png', who: ['kanto'] },
+  tazawa: { ch: 4, pic: 'images/story4.png', who: ['tatsuko'] },
+  hachiro: { ch: 4, pic: triImg(10), cap: '三湖の恋歌', who: ['hachiro', 'minamisobo'] },
+  odate: { ch: 5, pic: 'images/story5.png', who: ['akita', 'hiroshi'] },
+  kazuno: { ch: 6, pic: 'images/story6.png', who: ['tanpo', 'torio'] },
+  taihei: { ch: 7, pic: 'images/story7.png', who: ['suginoo'] },
 };
 const stChip = (c) => c.state === 'locked' ? '<span class="chip"><i class="fas fa-lock"></i>順次公開</span>' : `<span class="chip ${c.state}"><i class="fas ${c.state === 'open' ? 'fa-play' : 'fa-calendar-day'}"></i>${c.status}</span>`;
 // 場面の中身は「ページ」で持つ。押して開くのではなく、スクロールで 1 ページずつ替わる（その場で全部読める）
@@ -119,24 +114,21 @@ const stChip = (c) => c.state === 'locked' ? '<span class="chip"><i class="fas f
 const BOOT = new Set(['akita', 'hachiro', 'inaniwa', 'kanto', 'komachi', 'nagisa', 'suginoo', 'tanpo', 'tatsuko', 'torio']);
 const charCard = (k) => `<div class="cc"><div class="cc__stage"><i class="cc__bg" style="background-image:url(journey/img/boot/bg_${k}.webp)"></i><i class="cc__rays"></i><img class="cc__ch" src="journey/img/boot/${k}.webp" alt="${WHO[k].name}"><div class="cc__plate"><em>${WHO[k].role}</em><b>${WHO[k].name}</b></div></div></div><p class="txt">${WHO[k].desc}</p>`;
 const whoCard = (k) => `<div class="who2"><img src="${thumb(k)}" alt="" loading="lazy"><span><b>${WHO[k].name}</b><em>${WHO[k].role}</em></span></div><p class="txt">${WHO[k].desc}</p>`;
-const triCard = (i) => `<div class="trid"><img src="${triImg(i)}" alt="" loading="lazy"><p>${TRIVIA[i]}</p></div>`;
 const AUTHOR = ['秋田には、祖父母がいました。\n一緒に住むために、僕は秋田へ移住してきました。', 'いまは秋田のいろんな地域を回りながら、このゲームを作っています。\n秋田の名物をぜんぶ仲間にして冒険するゲームを、作りたくて作りました。', '守り神の絵は、緒方孝治さん。\n僕がいちばん好きなゲーム「くにおくん」シリーズのデザイナーさんです。\n縁があって、描いてもらえました。', '健太と杉野家の絵は、手塚屋さん。\nそれ以外は、僕とAIで作っています。\n本は、ゲームの進みに合わせて、少しずつ出していきます。'];
 const FILL = { ch0d: CH[0].description, ch0t: CH[0].tease };
 $$('[data-t]').forEach((el) => { el.textContent = FILL[el.dataset.t]; });
 $$('[data-whocard]').forEach((el) => { el.outerHTML = whoCard(el.dataset.whocard); });
-$$('[data-tricard]').forEach((el) => { el.outerHTML = triCard(+el.dataset.tricard); });
 const CITY = [null, '男鹿市', '湯沢市', '秋田市', '仙北市', '大館市', '鹿角市', null], PINXY = [[172, 300], [44, 168], [196, 436], [116, 252], [226, 226], [198, 70], [262, 92], [146, 216]];
 const amap = (btn, on) => `<div class="amap${on ? ' on' : ''}"><svg viewBox="0 0 ${MAP_VB[0]} ${MAP_VB[1]}" aria-label="秋田県の地図">${CITIES.map((c, i) => { const k = CITY.indexOf(c.n), st = k > 0 ? CH[k].state : ''; return `<path d="${c.d}" class="${st === 'locked' ? '' : st}" style="--i:${i}"/>`; }).join('')}</svg>${CH.map((c, k) => { const st = `left:${(PINXY[k][0] / MAP_VB[0] * 100).toFixed(1)}%;top:${(PINXY[k][1] / MAP_VB[1] * 100).toFixed(1)}%;--i:${k}`, inner = `<i class="fas ${c.state === 'locked' ? 'fa-lock' : 'fa-location-dot'}"></i><b>${c.place}</b>`; return btn ? `<button type="button" class="pn ${c.state}" style="${st}" data-go="${goOf(c)}" aria-label="${c.place}へ">${inner}</button>` : `<span class="pn ${c.state}" style="${st}">${inner}</span>`; }).join('')}</div>`;
 $$('[data-mapflat]').forEach((el) => { el.outerHTML = amap(false, false); });
 { const r = $('#soonRow'); if (r) r.innerHTML = CH.filter((c) => c.state === 'locked').map((c, i) => `<span style="--k:${i}"><img src="images/${c.icon}" alt=""><i>?</i><b>${c.place}</b></span>`).join(''); }
 { const el = $('#soonLeft'); if (el) { const d = Math.ceil((new Date(2026, 11, 11) - new Date()) / 864e5); el.textContent = d > 0 ? `あと ${d} 日` : '公開中'; } }
 $$('[data-place]').forEach((el) => {
-  const id = el.dataset.place, P = PLACES[id], c = CH[P.ch], tri = [...P.tri];
+  const id = el.dataset.place, P = PLACES[id], c = CH[P.ch];
   const pages = [`<p class="chips"><span class="chip ch">${c.number}</span>${stChip(c)}</p>
     <figure class="pic"><img src="${P.pic}" alt="" loading="lazy"><figcaption>${P.cap || c.title.split('　').pop()}</figcaption></figure>
     <p class="txt">${c.description}</p><p class="txt tease">${c.tease}</p>`];
-  pages.push(P.who.map((k, i) => !i && BOOT.has(k) ? charCard(k) : whoCard(k)).join('') + (P.msg ? `<div class="msg" aria-live="off"><img id="msgFace" src="${face(6)}" alt=""><span><b id="msgName">ナギサ</b><p id="msgText"></p></span></div>` : triCard(tri.shift())));
-  if (tri.length) pages.push(`<p class="soonmore trihead"><i></i><img src="images/site/soul-lantern.png" alt="">秋田の豆知識<i></i></p>` + tri.slice(0, 3).map(triCard).join(''));
+  pages.push(P.who.map((k, i) => !i && BOOT.has(k) ? charCard(k) : whoCard(k)).join('') + (TALK[id] ? `<div class="msg" data-talk="${id}" aria-live="off"><img src="${face(1)}" alt=""><span><b></b><p></p></span></div>` : ''));
   el.className = 'pages'; el.innerHTML = pages.map((h) => `<div class="panel pg">${h}</div>`).join('');
 });
 // ページの目印（いま何ページ目か）と、場面の長さ
@@ -152,7 +144,7 @@ const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('
 const phrases = (t) => { if (!SEG) return [t]; const out = []; let cur = ''; for (const { segment: w } of SEG.segment(t)) { const head = /^[一-龠々〆ヵヶァ-ヴーA-Za-z0-9０-９「『（(]/.test(w), stick = /[「『（(]$/.test(cur) || /^[、。！？」』）)・…ー]/.test(w) || (/[ァ-ヴー]$/.test(cur) && /^[ァ-ヴー]/.test(w)) || (/^[一-龠々]{1,3}$/.test(cur) && /^[一-龠々]/.test(w)); if (cur && !stick && (head || (cur.length >= 6 && w.length >= 3))) { out.push(cur); cur = ''; } cur += w; } if (cur) out.push(cur); if (out.length > 1 && out[out.length - 1].length <= 2) out.push(out.splice(-2).join('')); return out; };
 const splitChars = (el) => { const out = [], f = document.createDocumentFragment(); for (const line of el.textContent.split('\n')) { if (f.childNodes.length) f.appendChild(document.createElement('br')); for (const ph of phrases(line)) { const g = document.createElement('span'); g.className = 'ph'; for (const ch of ph) { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; g.appendChild(c); out.push(c); } f.appendChild(g); } } el.textContent = ''; el.appendChild(f); return out; };
 const phrased = (el) => { if (el.children.length) return; const f = document.createDocumentFragment(); for (const ph of phrases(el.textContent)) { const g = document.createElement('span'); g.className = 'ph'; g.textContent = ph; f.appendChild(g); } el.textContent = ''; el.appendChild(f); };
-$$('.trid p, .pic figcaption, .p, .tease').forEach(phrased);
+$$('.pic figcaption, .p, .tease').forEach(phrased);
 $$('.pages > .pg').forEach((pg) => { const u = []; for (const el of $$('.who2, .cc, .txt, .typer, .pola, .party li > img', pg)) { if (el.matches('.txt, .typer')) u.push(...splitChars(el)); else { el.classList.add('pp'); for (let k = 0; k < 6; k++) u.push(el); } } pg._u = u; pg._k = 0; });
 const reveal = (pg, r) => { const u = pg._u; if (!u || !u.length) return; const k = Math.round(clamp(r) * u.length); if (k === pg._k) return; for (let i = Math.min(k, pg._k); i < Math.max(k, pg._k); i++) u[i].classList.toggle('v', i < k); pg._k = k; const box = $('.rpg', pg); if (box) box.classList.toggle('done', k >= u.length); };
 
@@ -170,14 +162,12 @@ document.addEventListener('click', (e) => {
   if (t.dataset.go !== undefined) { closeSheet(); goStop(+t.dataset.go); } else openSheet(...mapSheet());
 });
 
-/* ---------- ナギサの案内（押すと次へ。文字は一文字ずつ）---------- */
-const MSG = [
-  [6, 'ナギサ', '任せて！ 絶対にやっつけてみせるから！'], [1, '杉野健太', '無事に祠に行ってきました。'], [7, 'ナギサ', 'ナマハゲね、最初は怖かったけど、護摩餅をあげたら喜んでくれたの！'],
-  [1, '杉野健太', 'そ、そうそう！ 祠の雰囲気で思いついたんですよ！ ね、ナギサ！'], [8, 'ナギサ', 'あ、あはは！ そうそう！ 健太のひらめきがすごくてね！'],
-  [6, 'ナギサ', '私、祠で気づいたの。ナマハゲにはなれなくても、その精神を伝えていきたいって！'], [7, 'ナギサ', 'ちょっと油断しただけだもん。次は絶対に負けないから！'],
-];
-let mi = -1, mt = 0; const showMsg = () => { if (!$('#msgText')) return; mi = (mi + 1) % MSG.length; const [f, n, t] = MSG[mi]; $('#msgFace').src = face(f); $('#msgName').textContent = n; const p = $('#msgText'); clearInterval(mt); let k = 0; p.textContent = ''; mt = setInterval(() => { p.textContent = t.slice(0, ++k); if (k >= t.length) clearInterval(mt); }, 36); };
-showMsg(); setInterval(() => { if (!document.hidden) showMsg(); }, 4200);
+/* ---------- 土地のはなし（守り神と健太の掛け合い。文字は一文字ずつ、読み終えたら次の一言へ）---------- */
+$$('.msg[data-talk]').forEach((box) => { const L = TALK[box.dataset.talk], im = $('img', box), nm = $('b', box), p = $('p', box); let i = -1, mt = 0;
+  const next = () => { if (i >= 0 && (document.hidden || !box.closest('.pg').classList.contains('on'))) return void setTimeout(next, 600);
+    i = (i + 1) % L.length; const [w, f, t] = L[i]; im.src = f ? face(f) : thumb(w); nm.textContent = WHO[w].name; box.classList.toggle('msg--k', w === 'kenta'); clearInterval(mt); let k = 0; p.textContent = '';
+    mt = setInterval(() => { p.textContent = t.slice(0, ++k); if (k >= t.length) { clearInterval(mt); setTimeout(next, 1500 + t.length * 45); } }, 36); };
+  next(); });
 
 /* ---------- 太鼓の試し打ち（押すとドン、なぞるとカッ）---------- */
 if ($('#taiko')) { const drum = $('#taiko'), comboEl = $('#combo'), judge = $('#judge'); let combo = 0, ct = 0, sx = 0, sy = 0, moved = false;
@@ -232,8 +222,8 @@ const goStop = (i) => { const s = stops[i]; if (s) scrollTo({ top: s.ys + 2, beh
 function setTitle(title) {
   if (title === lastTitle) return; lastTitle = title;
   const lines = title ? title.split('|') : []; let n = 0;
-  nextT.innerHTML = lines.map((l) => '<span>' + [...l].map((ch) => `<i style="--i:${n++}">${ch}</i>`).join('') + '</span>').join('');
-  nextT.style.setProperty('--n', n); nextT.style.setProperty('--m', Math.max(3, ...lines.map((l) => [...l].length)));
+  nextT.innerHTML = lines.map((l) => { const who = l[0] === '@', sub = l[0] === '#'; if (who || sub) l = l.slice(1); return (who ? '<span class="who">' : sub ? '<span class="sub">' : '<span>') + [...l].map((ch) => `<i style="--i:${n++}">${ch}</i>`).join('') + '</span>'; }).join('');
+  nextT.style.setProperty('--n', n); nextT.style.setProperty('--m', Math.max(3, ...lines.map((l) => [...l.replace(/^[@#]/, '')].length * (l[0] === '@' ? 0.8 : l[0] === '#' ? 0.5 : 1))));
 }
 function onScroll() {
   const y = scrollY, vh = innerHeight, F = vh * 0.12; // F: 中身が出入りする距離（短く。半透明で重なる時間を作らない）

@@ -558,3 +558,14 @@ body { word-break:auto-phrase; text-wrap:pretty; line-break:strict; }
 
 .rpg__me { height:92px; right:8px; transform-origin:50% 100%; } .pg:not(.on) .rpg__me { animation:none; transform:scale(.4); opacity:0; } .pg.on .rpg__me { animation:mepop .45s cubic-bezier(.3,1.7,.5,1) both, pinbob 1.6s ease-in-out .45s infinite; }
 @keyframes mepop { from { transform:scale(.4) translateY(20px); opacity:0; } }
+
+/* 2026-12-10: 祖父からの手紙（便箋）／題名の守り神の名札／土地のはなし（守り神と健太の掛け合い）*/
+.letter { font-size:18px; position:relative; width:100%; padding:16px 16px 12px; border-radius:3px; background:repeating-linear-gradient(#fbf3dc 0 2.05em, #d9c79a 2.05em calc(2.05em + 1px)) 0 3.1em / 100% auto, #fbf3dc; color:#2a1608; text-align:left; transform:rotate(-1.2deg); box-shadow:0 3px 0 #cdb784; font-family:'Yuji Syuku','Noto Serif JP',serif; font-weight:400; }
+.letter::before { content:""; position:absolute; right:0; top:0; border:11px solid; border-color:#0a0e22 #0a0e22 #e2cf9e #e2cf9e; }
+.letter__to { font-size:22px; line-height:1.6; }
+.letter .txt { font-family:inherit; font-size:18px; font-weight:400; line-height:2.05; letter-spacing:.05em; color:#2a1608; }
+.letter__from { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:4px; font-size:20px; line-height:1.6; }
+.letter__from img { width:42px; height:42px; border-radius:50%; object-fit:cover; object-position:top; border:2px solid #8e2114; }
+.next__t span.who { display:inline-block; margin-top:.22em; padding:.04em .5em .1em; font-family:'Dela Gothic One','Noto Sans JP',sans-serif; font-size:.8em; letter-spacing:.1em; color:#fff; -webkit-text-stroke:0; text-shadow:0 .05em 0 #3a0a08; background:linear-gradient(#d23a2a,#8e2114); border:.05em solid #ffd77a; border-radius:.14em; box-shadow:0 .08em 0 #3a0a08, 0 6px 18px rgba(0,0,0,.7); transform:rotate(-3deg) scaleX(var(--p,0)); }
+.msg.msg--k { border-color:#9fd0ff; } .msg.msg--k b { background:#1f4f8e; }
+.msg img { object-fit:cover; object-position:top; }

@@ -10,7 +10,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const ALL = [
   { id: 'title',    sky: 0x0b1438, ground: 0x18203a, road: 0x6a6f88, kind: 'komachi' },
   { id: 'prologue', sky: 0x1c1640, ground: 0x1c2a26, road: 0x6a6870, kind: 'hokora',    patch: ['earth_moss', 0x8a9a8a, 26] },
-  { id: 'oga',      sky: 0xf0946a, ground: 0x1d4f78, road: 0xb8aa9a, kind: 'oga',       patch: ['sea', 0xd89a8a, 14], cast: [{ n: 'nagisa', act: ['wave', 'stomp', 'look'], x: -1 }] },
+  { id: 'oga',      sky: 0xf0946a, ground: 0x1d4f78, road: 0xb8aa9a, kind: 'oga',       patch: ['sea', 0xd89a8a, 14] },   // ナギサは次の祠（太鼓）にだけ出す
   { id: 'play',     sky: 0x5a3a78, ground: 0x263a34, road: 0xa8a498, kind: 'shrine',    patch: ['earth_moss', 0xa8a8b8, 26], cast: [{ n: 'nagisa', act: 'drum', x: 0.5, f: -4.5, sc: 6 }] },
   { id: 'screens',  sky: 0x58b4f0, ground: 0x1f6fa8, road: 0xe8dfc8, kind: 'toudai',    patch: ['sea', 0x9ad0ff, 14] },
   { id: 'yuzawa',   sky: 0x9fb6d6, ground: 0xe6eef8, road: 0xd8e2f0, kind: 'komachido', patch: ['snow', 0xffffff, 16], cast: [{ n: 'komachi', act: ['fan', 'bow', 'sway'], x: -1 }] },
